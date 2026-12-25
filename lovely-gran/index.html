@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset="utf-8">
+<title>Lovely, Gran!</title>
+<meta name="description" content="A silly Christmas game. Gran gives you one sock. Drag your own face into looking thrilled before she turns round.">
+<meta property="og:title" content="Lovely, Gran!">
+<meta property="og:description" content="A silly Christmas game. Gran gives you one sock. Drag your own face into looking thrilled before she turns round.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://darshan2104.github.io/games/lovely-gran/">
+<meta property="og:image" content="https://darshan2104.github.io/games/lovely-gran/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+  :root { --ink:#2a1c24; --paper:#fff6e8; --red:#c8322b; --green:#1f8a4c; --gold:#ffc53d;
+    --round:ui-rounded,"Arial Rounded MT Bold","Nunito","Varela Round",system-ui,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; }
+  body { background:#5b2230; color:var(--ink); font:700 15px/1.2 var(--round); touch-action:none; user-select:none; -webkit-user-select:none;
+         -webkit-touch-callout:none; overscroll-behavior:none; }
+  #app { display:flex; flex-direction:column; height:100%; position:relative; }
+  button { font:800 16px var(--round); color:var(--ink); background:var(--paper); border:3px solid var(--ink); border-radius:12px; padding:6px 14px;
+           min-height:44px; cursor:pointer; touch-action:manipulation; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.main { background:var(--green); color:#fff; }
+  /* header: red wrapping paper tied off with a gold ribbon */
+  #head { flex:none; padding:calc(5px + env(safe-area-inset-top)) max(6px, calc((100% - 760px) / 2)) 5px; color:#fff; border-bottom:5px solid var(--gold);
+          box-shadow:0 2px 0 var(--ink); text-shadow:0 1px 2px rgba(60,0,10,.8);
+          background:radial-gradient(circle, rgba(255,246,232,.22) 0 3px, transparent 4px) 0 0/26px 26px,
+                     repeating-linear-gradient(45deg, #a9232c 0 18px, #c0302f 18px 36px); }
+  .row { display:flex; align-items:center; gap:6px; }
+  #name { flex:1; min-width:0; overflow:hidden; }
+  #giftname { display:flex; white-space:nowrap; overflow:hidden; font-size:16px; }
+  #giftname .gn { min-width:0; overflow:hidden; text-overflow:ellipsis; } #giftname .beat { flex:none; white-space:pre; }
+  #pips { height:22px; white-space:nowrap; font-size:13px; line-height:22px; }
+  #pips svg { width:21px; height:22px; margin-right:2px; vertical-align:top; }
+  .icon { width:44px; padding:0; flex:none; }
+  .icon svg { display:block; width:28px; height:28px; margin:0 auto; }
+  #nextrow { margin-top:5px; background:var(--paper); color:var(--ink); text-shadow:none; border:2px solid var(--ink); border-radius:10px; padding:2px 8px; min-height:34px; font-size:14px; }
+  #nexticon, .mini { width:28px; height:28px; flex:none; background:var(--paper); border-radius:7px; overflow:hidden; }
+  #nexticon svg, .mini svg { display:block; width:100%; height:100%; }
+  #nexttext { flex:1; min-width:0; line-height:1.1; max-height:2.2em; overflow:hidden; }
+  #hearts { white-space:nowrap; color:#c0302f; }
+  /* the strip is a gift tag: what to do, or how to fix it */
+  #say { flex:none; height:54px; width:calc(100% - 12px); max-width:640px; margin:5px auto 0; background:var(--paper); border:3px solid var(--ink); border-radius:12px;
+         outline:2px dashed #c0302f; outline-offset:-8px; display:flex; flex-direction:column; justify-content:center; text-align:center; overflow:hidden; }
+  #say b { font-size:19px; white-space:nowrap; } #say small { font-size:13px; color:#6a5560; white-space:nowrap; }
+  #say.blank { visibility:hidden; }
+  #say.good { background:#ffd769; } #say.glum { background:#c6dbff; } #say.manic, #say.caught { background:#ffc9c2; }
+  #stage { position:relative; flex:1 1 0; min-height:0; overflow:hidden; margin:4px 0 0; }
+  #art { position:absolute; left:0; right:0; top:10px; bottom:0; }
+  #timer { position:absolute; left:8px; right:8px; top:0; height:9px; border-radius:9px; background:rgba(0,0,0,.35); overflow:hidden; }
+  #timer i { display:block; height:100%; width:0; background:var(--gold); }
+  #timer.hot i { background:#ff5b45; }
+  #hand { position:absolute; width:52px; height:82px; margin:-30px 0 0 -26px; pointer-events:none; display:none; filter:drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
+  #hand svg { display:block; width:100%; height:100%; }
+  #foot { flex:none; min-height:48px; display:flex; align-items:center; justify-content:center; gap:10px; padding:3px 8px calc(5px + env(safe-area-inset-bottom)); color:#fff; text-align:center;
+          border-top:4px solid var(--gold); box-shadow:inset 0 2px 0 var(--ink);
+          background:radial-gradient(circle, rgba(255,246,232,.22) 0 3px, transparent 4px) 0 0/24px 24px, #17603f; }
+  #dots { font-size:18px; white-space:nowrap; letter-spacing:2px; }
+  #tip { font-size:14px; }
+  #skip { display:none; flex:none; }
+  .over { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(40,12,20,.74); padding:8px; z-index:5; }
+  .card { width:100%; max-width:440px; max-height:100%; overflow:auto; text-align:center; touch-action:pan-y; border:11px solid transparent; border-radius:20px; padding:8px 10px;
+          background:linear-gradient(var(--paper), var(--paper)) padding-box, repeating-linear-gradient(45deg, #c0302f 0 12px, #fff6e8 12px 17px, #1f8a4c 17px 29px, #fff6e8 29px 34px) border-box;
+          box-shadow:0 0 0 3px var(--ink), 0 10px 30px rgba(0,0,0,.5); }
+  #react { display:flex; align-items:center; justify-content:center; gap:14px; }
+  #portrait { position:relative; flex:none; width:108px; height:117px; }
+  #who { display:block; width:100%; height:100%; }
+  #endicon { position:absolute; right:-10px; bottom:-4px; width:46px; height:46px; background:#fff; border:3px solid var(--ink); border-radius:12px; transform:rotate(8deg); }
+  #endicon svg { width:100%; height:100%; display:block; }
+  #title { position:relative; flex:1; background:#fff; border:3px solid var(--ink); border-radius:18px; padding:12px 10px; font-size:21px; line-height:1.15; }
+  #title::before { content:''; position:absolute; left:-11px; top:50%; margin-top:-8px; width:16px; height:16px; background:#fff; border-left:3px solid var(--ink); border-bottom:3px solid var(--ink); transform:rotate(45deg); }
+  #stars { font-size:40px; color:#e09a00; line-height:1.1; -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; letter-spacing:4px; }
+  #strip { font-size:24px; margin:2px 0; }
+  .card h1 { font-size:21px; line-height:1.15; } .card p { margin:4px 0; }
+  #unlock { position:relative; background:#ffd769; border:3px solid var(--ink); border-radius:14px; padding:7px 10px; margin:7px 0 2px; display:flex; gap:12px; align-items:center; text-align:left; }
+  #unlock::after { content:''; position:absolute; top:-3px; bottom:-3px; right:26px; width:14px; background:#c0302f; border:solid var(--ink); border-width:3px 2px; }
+  #unlock .mini { width:64px; height:64px; border:3px solid var(--ink); border-radius:12px; background:#fff; }
+  #unlock .what { flex:1; padding-right:40px; font-size:14px; } #unlock .what b { display:block; font-size:19px; line-height:1.15; }
+  #unlock .bar { display:block; height:10px; margin-top:4px; background:#fff; border:2px solid var(--ink); border-radius:8px; overflow:hidden; }
+  #unlock .bar i { display:block; height:100%; background:var(--green); }
+  #unlock.new { animation:pop .5s .2s both; }
+  @keyframes pop { 0% { transform:scale(.6) rotate(-4deg); } 70% { transform:scale(1.07) rotate(1deg); } }
+  #btns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:9px; padding-bottom:3px; }
+  #copytext { display:none; width:100%; height:92px; margin-top:8px; font:13px system-ui,sans-serif; user-select:text; -webkit-user-select:text; touch-action:auto; }
+  #grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
+  #grid button { padding:4px 2px; font-size:12px; line-height:1.15; min-width:0; }
+  #grid button .mini { display:block; margin:0 auto; width:48px; height:48px; }
+  #grid button img { display:block; margin:2px auto 0; width:44px; height:54px; }
+  #grid button.gold { border:4px solid #d99200; background:#ffe9a8; box-shadow:0 3px 0 #8a5c00; }
+  #grid button:disabled { opacity:.55; }
+  #line { min-height:36px; font-size:13px; }
+  /* the album: title, line and Close stay put; only the presents scroll */
+  #album .card { display:flex; flex-direction:column; overflow:hidden; }
+  #album .card > * { flex:none; }
+  #album #grid { flex:0 1 auto; min-height:0; overflow:auto; touch-action:pan-y; grid-auto-rows:max-content; align-content:start; padding:1px 2px 5px; }
+  #end.copying #strip { display:none; }
+  #end.copying #copytext { height:58px; margin-top:4px; }
+  #warn { display:none; font-size:12px; color:#ffd45c; text-align:center; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  @media (max-width:380px) { #nextrow { font-size:13px; } .row { gap:4px; } }
+  @media (max-height:600px) { #say { height:44px; margin-top:3px; outline-offset:-5px; outline-width:1px; } #say b { font-size:17px; line-height:1.05; } #nextrow { margin-top:3px; } #foot { min-height:44px; } }
+  @media (orientation:portrait) and (max-height:600px) {
+    #end .card { border-width:8px; padding:4px 6px; }
+    #portrait { width:80px; height:87px; } #title { font-size:18px; padding:8px; } #stars { font-size:30px; } #strip { font-size:19px; } #msg { font-size:13px; }
+    #unlock { margin:3px 0 0; padding:4px 8px; } #unlock .mini { width:48px; height:48px; } #unlock .what b { font-size:16px; }
+    #btns { margin-top:6px; gap:6px; } #btns button { padding:4px 9px; font-size:14px; }
+  }
+  /* short wide screens (a phone on its side): words and buttons in a left column, the stage keeps the full height */
+  @media (orientation:landscape) and (max-height:560px) {
+    #app { display:grid; grid-template-columns:minmax(210px, 27%) minmax(0, 1fr); grid-template-rows:auto auto minmax(0, 1fr); }
+    #head { grid-column:1; grid-row:1; padding:5px 6px 5px max(6px, env(safe-area-inset-left)); }
+    #head .row:first-child { flex-wrap:wrap; justify-content:flex-end; }
+    #name { flex-basis:100%; }
+    #say { grid-column:1; grid-row:2; height:74px; padding:0 8px; }
+    #say b, #say small { white-space:normal; line-height:1.15; }
+    #foot { grid-column:1; grid-row:3; flex-direction:column; margin-top:5px; }
+    #stage { grid-column:2; grid-row:1 / 4; margin:0; }
+    .card { max-width:600px; }
+    #end .card { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; }
+    #portrait { width:84px; height:91px; } #title { font-size:17px; padding:8px; }
+    #grid { grid-template-columns:repeat(6,1fr); gap:5px; margin:4px 0; }
+    #grid button .mini { width:36px; height:36px; } #grid button img { width:34px; height:41px; }
+    #album h1 { font-size:17px; } #line { min-height:0; margin:2px 0; }
+  }
+  @media (prefers-reduced-motion:reduce) { #unlock.new { animation:none; } button:active { transform:none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head">
+    <div class="row">
+      <div id="name"><div id="giftname"></div><div id="pips"></div></div>
+      <button class="icon" id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffc53d" stroke="#2a1c24" stroke-width="2.5"/><path d="M11 12.5Q11 7.5 16.2 7.5Q21.5 7.8 21 12.2Q20.8 14.6 18 16Q16 17.2 16 19.5" fill="none" stroke="#2a1c24" stroke-width="3.6" stroke-linecap="round"/><circle cx="16" cy="25" r="2.4" fill="#2a1c24"/></svg></button>
+      <button class="icon" id="albumbtn" aria-label="Album" title="Album"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#2a1c24" stroke-width="2.2" stroke-linejoin="round"><path d="M5 15H27V29H5Z" fill="#2f9d58"/><path d="M3 9.5H29V15.5H3Z" fill="#35b366"/><path d="M13.5 9.5H18.5V29H13.5Z" fill="#c8322b"/><path d="M16 9.5Q6 8 8.5 3.5Q12 1 16 9.5Q20 1 23.500 3.5Q26 8 16 9.5Z" fill="#e8413c"/></svg></button>
+      <button class="icon" id="mute" aria-label="Mute (M)" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12H9L17 5V27L9 20H4Z" fill="#ffc53d" stroke="#2a1c24" stroke-width="2.5"/><path class="on" d="M21 11Q25 16 21 21M24.500 7Q31 16 24.500 25" fill="none" stroke="#2a1c24" stroke-width="2.6"/><path class="off" d="M21 11L30 21M30 11L21 21" fill="none" stroke="#c8322b" stroke-width="3.6"/></svg></button>
+    </div>
+    <div class="row" id="nextrow"><span id="nexticon"></span><span id="nexttext"></span><span id="hearts"></span></div>
+    <div id="warn">Album won't be saved</div>
+  </div>
+  <div id="say" aria-live="polite"><b></b><small></small></div>
+  <div id="stage">
+    <div id="art"></div>
+    <div id="timer"><i></i></div>
+    <div id="bubble" class="sr" aria-live="polite"></div>
+    <div id="hand"><svg viewBox="0 0 52 82" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+      <g id="chev"><path d="M16 14L26 4L36 14M16 23L26 13L36 23" fill="none" stroke="#2a1c24" stroke-width="8"/><path d="M16 14L26 4L36 14M16 23L26 13L36 23" fill="none" stroke="#ffd769" stroke-width="4"/></g>
+      <path d="M20 34Q20 28 26 28Q32 28 32 34V48Q35 44 39 47Q41 45 44 49Q49 47 49 54V62Q48 72 40 74H24Q17 72 13 64L6 54Q4 48 10 48Q14 48 20 56Z" fill="#fff6e8" stroke="#2a1c24" stroke-width="3"/>
+      <path d="M32 48V56M39 48V57M44 50V58" fill="none" stroke="#2a1c24" stroke-width="2.5"/><path d="M23 72H42V80H23Z" fill="#c8322b" stroke="#2a1c24" stroke-width="3"/></svg></div>
+  </div>
+  <div id="foot"><span id="dots"></span><span id="tip"></span><button id="skip">Skip ▸</button></div>
+  <div class="over" id="end">
+    <div class="card">
+      <div>
+        <div id="react"><div id="portrait"><img id="who" alt=""><span id="endicon"></span></div><h1 id="title"></h1></div>
+        <div id="stars"></div>
+        <div id="strip"></div>
+      </div>
+      <div>
+        <p id="msg"></p>
+        <div id="unlock"></div>
+        <div id="btns"><button id="copy">Copy result</button><button id="next" class="main">Next gift ⏎</button><button id="retry">Retry</button></div>
+        <textarea id="copytext" readonly></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="over" id="album">
+    <div class="card">
+      <h1>Your presents</h1>
+      <div id="grid"></div>
+      <p id="line">Three stars on a gift reveals Gran's secret.</p>
+      <button id="close">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+const SHARE_URL = 'https://darshan2104.github.io/games/lovely-gran/';
+
+/* ART START: createArt(host) -> {render(view, dt), bands(), portrait(who, verdict), faceImage(values)}; giftSVG(n) -> svg string.
+   view = {face, sag (chevrons), held, sel, land, phase, turn, verdict, culprit, who, gift, say, calm}. dt in seconds. */
+const { createArt, giftSVG } = (() => {
+  const INK = '#3a1622', SKIN = '#f8bd92', SHADE = '#e9936f', BLUSH = '#ee6a5e', TOOTH = '#fff7e6',
+    GOLD = '#ffc53d', BLUE = '#4fa8ff', RED = '#ff4438', CREAM = '#fff1d6';
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------- gifts: one list of shapes drives both the SVG string and the canvas ---------- */
+  const O = (cx, cy, rx, ry = rx) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+  const S = (d, fill, stroke = INK, w = 3) => [d, fill, stroke, w];
+  const eye = (x, y, r = 6, px = 0, py = 1) => [S(O(x, y, r), '#fff', INK, 2), S(O(x + px, y + py, r * .5), INK, null, 0)];
+  const GIFTS = [
+    { name: 'Single sock', s: [
+      S('M30 8H62L61 48Q62 56 72 60Q92 68 88 82Q83 96 60 91Q34 84 30 66Z', '#e8413c', INK, 4),
+      S('M30 8H62L62 19H30Z', CREAM), S('M31 28H62V36H31ZM31 44H61L61 50Q45 54 31 52Z', CREAM, null, 0),
+      S(O(79, 78, 9, 11), '#f8bd92'), S('M79 70q6 1 7 7', 'none', INK, 2),
+      ...eye(40, 60, 7, 0, 3), ...eye(56, 62, 7, 0, 3), S('M40 79q9 -8 18 1', 'none', INK, 3),
+      S('M63 66q4 8 0 10q-5 0 0 -10', BLUE, INK, 1.5)] },
+    { name: 'Sprout soap', s: [
+      S('M10 76Q50 62 90 76Q86 94 50 94Q14 94 10 76Z', '#7fc7d9'),
+      S(O(50, 50, 33, 32), '#78b83a', INK, 4),
+      S('M20 38Q52 40 46 80Q18 74 20 38ZM80 36Q52 44 58 80Q84 70 80 36Z', '#a5d34f'),
+      S('M34 24Q50 8 68 24Q56 36 34 24Z', '#a5d34f'),
+      ...eye(40, 49, 7, 1, 0), ...eye(61, 49, 7, -1, 0), S('M31 38l15 6M70 38l-15 6M42 68q9 -6 18 0', 'none', INK, 3),
+      S(O(16, 62, 9), '#eaffff'), S(O(84, 58, 7), '#eaffff'), S(O(78, 74, 10), '#eaffff'), S(O(24, 76, 6), '#eaffff'), S(O(83, 22, 8), '#eaffff'), S(O(72, 10, 4), '#eaffff', INK, 2)] },
+    { name: 'Turnip photo', s: [
+      S('M8 6H92V94H8Z', '#f2a71b', INK, 4), S('M18 16H82V84H18Z', '#7cc0e8'),
+      S('M50 40Q40 16 26 20Q28 38 46 42ZM50 40Q52 12 66 18Q70 34 54 42Z', '#4c9a35'),
+      S('M50 38Q76 38 76 56Q74 72 54 76L50 86L46 76Q26 72 24 56Q24 38 50 38Z', '#fbf3e4'),
+      S('M50 38Q76 38 76 54Q62 48 50 54Q38 48 24 54Q24 38 50 38Z', '#a9479c'),
+      ...eye(40, 60, 5, 0, 0), ...eye(60, 60, 5, 0, 0), S('M42 70q8 5 16 0', 'none', INK, 2.5),
+      S('M32 66h7M61 66h7', 'none', BLUSH, 3), S('M13 11l5 5M87 11l-5 5M13 89l5 -5M87 89l-5 -5', 'none', INK, 2.5)] },
+    { name: 'Self-stirring mug', s: [
+      S('M70 46q22 -2 20 15q-3 17 -24 17', 'none', INK, 13), S('M70 46q22 -2 20 15q-3 17 -24 17', 'none', '#e8413c', 6),
+      S('M18 38H72V80Q70 94 45 94Q20 94 18 80Z', '#e8413c', INK, 4),
+      S(O(45, 38, 27, 9), '#6b3418', INK, 4),
+      S('M52 40L70 8', 'none', INK, 10), S('M52 40L70 8', 'none', '#cfd8e6', 4), S(O(72, 8, 7, 9), '#cfd8e6'),
+      S('M14 20q14 -14 30 -8M20 29q8 -8 18 -7M84 18q10 10 6 22', 'none', INK, 3),
+      S('M27 34q-12 -14 -8 -18q9 1 8 18ZM62 30q3 -14 10 -11q2 8 -10 11Z', '#8a4a24', INK, 2),
+      ...eye(34, 62, 8, 3, -2), ...eye(56, 62, 8, -3, 2), S('M36 80q9 -8 18 0', 'none', INK, 3)] },
+    { name: 'Beige jumper', s: [
+      S('M32 24L10 34L3 92L18 94L26 56L26 86H74V56L82 94L97 92L90 34L68 24Z', '#d8c29a', INK, 4),
+      S('M33 8H67L70 30Q50 40 30 30Z', '#cbb187', INK, 4), S('M40 10v22M50 9v26M60 10v22', 'none', '#a58a60', 2.5),
+      S('M26 78H74V88H26ZM3 84L19 86L18 95L3 93ZM97 84L81 86L82 95L97 93Z', '#c2a679'),
+      S('M38 48q4 -4 8 0M55 48q4 -4 8 0M36 62H64', 'none', '#8d7450', 3)] },
+    { name: 'Jar of lint', s: [
+      S('M20 24H80L84 36V84Q84 94 72 94H28Q16 94 16 84V36Z', '#cfeef2', INK, 4),
+      S('M24 88Q18 74 28 68Q20 52 36 54Q36 38 52 46Q68 36 68 54Q84 54 74 68Q86 80 74 90Q50 94 24 88Z', '#9a93a6', INK, 3),
+      S('M30 76q8 -6 12 2M56 82q8 -8 14 -2M40 56q6 -4 9 3', 'none', '#6e687c', 2.5),
+      ...eye(40, 68, 7, 2, 0), ...eye(60, 66, 9, -2, 2),
+      S('M22 8H78V24H22Z', '#f2a71b', INK, 4), S('M34 8v16M50 8v16M66 8v16', 'none', INK, 2), S('M23 40v34', 'none', '#fff', 5),
+      S('M74 16q14 -12 18 -2q-8 2 -6 10', 'none', '#9a93a6', 3)] },
+    { name: 'Haunted teapot', s: [
+      S('M22 56Q2 52 6 34L17 36Q16 46 28 48Z', '#7a5bd1'), S('M76 50q22 -4 18 14q-4 16 -22 14', 'none', INK, 12), S('M76 50q22 -4 18 14q-4 16 -22 14', 'none', '#7a5bd1', 5),
+      S(O(50, 67, 31, 26), '#7a5bd1', INK, 4), S('M32 45Q50 32 68 45Z', '#9b80ea'),
+      S('M40 40Q26 26 38 14Q46 2 62 8Q78 16 68 30Q62 36 66 44Q52 34 40 40Z', '#eafcff', INK, 3),
+      S(O(46, 18, 4, 6), INK, null, 0), S(O(60, 19, 4, 6), INK, null, 0), S(O(52, 30, 4, 5), INK, null, 0),
+      S('M31 60l15 5q-6 9 -15 -5ZM69 60l-15 5q6 9 15 -5Z', '#d7ff4a'), S('M34 79l6 -5 6 6 6 -6 6 6 6 -5 3 4', 'none', INK, 3),
+      S('M8 80q8 2 6 10M88 90q-2 -8 6 -10M84 14l8 -6M86 26h10', 'none', '#7a5bd1', 3)] },
+    { name: 'Squeaking slippers', s: [
+      S('M22 30Q8 -2 22 6Q34 14 34 34ZM34 32Q38 2 48 10Q52 22 44 38Z', '#ff9ebd'), S('M62 32Q52 4 64 8Q74 16 72 34ZM74 34Q84 4 92 12Q92 28 82 42Z', '#ff9ebd'),
+      S(O(29, 62, 24, 30), '#ff9ebd', INK, 4), S(O(72, 66, 24, 28), '#ff9ebd', INK, 4),
+      ...eye(21, 48, 7, 1, 2), ...eye(37, 48, 7, -1, 2), ...eye(65, 53, 7, 1, 2), ...eye(80, 53, 7, -1, 2),
+      S(O(29, 72, 13, 12), '#7a1830'), S(O(72, 77, 12, 10), '#7a1830'),
+      S('M20 64l5 7 4 -8 4 8 5 -7M63 70l5 6 4 -7 4 7 5 -6', TOOTH, INK, 2),
+      S('M4 24l8 8M2 40h9M96 30l-7 8M50 96v-7', 'none', INK, 3)] },
+    { name: 'Fish clock', s: [
+      S('M70 50L97 22Q92 50 97 78Z', '#ff8a2a', INK, 4), S('M34 24Q50 0 66 24ZM36 76Q50 98 62 76Z', '#ff8a2a'),
+      S(O(44, 50, 40, 32), '#ffab2e', INK, 4),
+      S(O(52, 52, 21), CREAM, INK, 4), S('M52 35v4M52 65v4M35 52h4M65 52h4', 'none', INK, 3), S('M52 52V40M52 52L63 58', 'none', INK, 4),
+      S(O(23, 37, 11), '#fff'), S(O(20, 36, 4), INK, null, 0),
+      S('M5 54q10 -4 15 5q-6 9 -15 6', '#e8413c'), S(O(8, 14, 5), '#eaffff', INK, 2), S(O(18, 6, 3), '#eaffff', INK, 2)] },
+    { name: 'Banana cover', s: [
+      S('M62 6L73 4L74 18Q92 48 76 72Q56 100 18 90Q8 86 14 78Q44 78 56 58Q66 40 62 18Z', '#ffd93b', INK, 4),
+      S('M62 6L73 4L73 14L63 16Z', '#7a5a22'),
+      S('M62 36Q74 34 84 40Q88 58 76 72Q60 92 36 92L34 74Q50 70 56 58Q61 48 62 36Z', '#2f9e6e', INK, 4),
+      S('M62 36q12 -4 22 4M36 92L34 74', 'none', CREAM, 6), S(O(70, 62, 3.5), '#e8413c', INK, 2), S(O(62, 74, 3.5), '#e8413c', INK, 2), S(O(50, 82, 3.5), '#e8413c', INK, 2),
+      ...eye(64, 26, 5, 0, 0), ...eye(75, 27, 5, 0, 0), S('M65 34q5 -3 9 0', 'none', INK, 2.5)] },
+    { name: 'Potato with bow', s: [
+      S('M14 62Q10 34 40 32Q66 22 82 42Q98 66 76 84Q58 98 34 90Q14 84 14 62Z', '#c9944f', INK, 4),
+      S('M24 50h5M72 76h6M30 80h4M80 58h3', 'none', '#8a5a26', 4),
+      S('M50 30Q20 0 14 18Q10 40 50 30ZM50 30Q80 0 88 18Q92 40 50 30Z', '#e8413c', INK, 4), S('M46 32L32 46L44 44L48 52L52 36ZM56 32L70 46L60 44L58 52L52 36Z', '#e8413c'), S(O(50, 29, 9, 8), '#ff6a5c'),
+      S('M31 60q8 -7 16 0M55 60q8 -7 16 0', 'none', INK, 3.5), S('M38 73q14 10 28 -3', 'none', INK, 3.5), S(O(30, 71, 5, 3), BLUSH, null, 0), S(O(73, 70, 5, 3), BLUSH, null, 0)] },
+    { name: 'Second single sock', s: [
+      S('M70 8H38L39 48Q38 56 28 60Q8 68 12 82Q17 96 40 91Q66 84 70 66Z', '#22a06b', INK, 4),
+      S('M70 8H38V19H70Z', GOLD), S(O(48, 32, 5), GOLD, null, 0), S(O(62, 42, 5), GOLD, null, 0), S(O(52, 80, 5), GOLD, null, 0), S(O(24, 76, 5), GOLD, null, 0),
+      ...eye(46, 56, 7, -1, 0), ...eye(62, 54, 7, -1, 0), S('M44 68q10 14 22 -2Z', '#7a1830'),
+      S('M80 40L96 30M82 56H98M80 20L90 8', 'none', INK, 3.5)] }
+  ];
+  const giftAt = n => GIFTS[clamp((n | 0) - 1, 0, GIFTS.length - 1)];
+  function giftSVG(n) {
+    const g = giftAt(n);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="${g.name}">` +
+      g.s.map(([d, f, s, w]) => `<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`).join('') + '</svg>';
+  }
+
+  /* ---------- expression keyframes ---------- */
+  // v, lift, inner, outer, arch, asym
+  const BROW = [[0, -8, -46, 24, -4, 0], [30, -6, -36, 18, 0, 0], [44, -2, -24, 12, 2, 0], [48, 8, -2, 2, 18, 0], [60, 14, 0, 2, 26, 0], [74, 22, 0, 0, 32, 0], [78, 36, 12, -16, 34, 10], [100, 66, 20, -34, 40, 26]];
+  // v, rx, ry, pupil, lid, slant, veins, asym
+  const EYE = [[0, 40, 36, 11, .62, 20, 0, 0], [30, 41, 38, 13, .52, 16, 0, 0], [44, 42, 40, 15, .42, 12, 0, 0], [48, 43, 45, 22, 0, 0, 0, 0], [60, 45, 49, 26, 0, 0, 0, 0], [74, 47, 52, 27, 0, 0, 0, 0], [78, 50, 54, 11, 0, 0, .6, .08], [100, 62, 66, 5, 0, 0, 1, .2]];
+  // v, halfW, cornerY, topY, botY, upperTeeth, lowerTeeth, tongue
+  const MOUTH = [[0, 84, 50, -18, -2, 0, 0, 0], [30, 76, 36, -10, 4, 0, 0, 0], [44, 68, 18, -3, 9, 0, 0, 0], [48, 82, -14, 6, 36, 1, 0, .5], [60, 100, -28, -4, 54, 1, 0, 1], [74, 114, -36, -10, 60, 1, 0, 1], [78, 134, -40, -28, 62, 1, 1, .7], [100, 172, -62, -36, 88, 1, 1, 1]];
+  function key(tab, v) {
+    v = clamp(v, 0, 100);
+    let i = 1; while (i < tab.length - 1 && v > tab[i][0]) i++;
+    const a = tab[i - 1], b = tab[i], t = clamp((v - a[0]) / (b[0] - a[0]), 0, 1);
+    return a.map((x, k) => lerp(x, b[k], t));
+  }
+  const mood = v => v < RULES.lo - EPS ? 'glum' : v <= RULES.hi + EPS ? 'good' : 'manic';
+  const MOODC = { glum: BLUE, good: GOLD, manic: RED };
+  // the keyframes above are delighted from 45 to 75: stretch that over the rules' zone, so the face agrees with the verdict
+  const warp = v => v < RULES.lo ? v * 45 / RULES.lo : v <= RULES.hi ? 45 + (v - RULES.lo) * 30 / (RULES.hi - RULES.lo) : 75 + (v - RULES.hi) * 25 / (100 - RULES.hi);
+
+  function createArt(host) {
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block';
+    cv.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.appendChild(cv);
+    let g = cv.getContext('2d');
+    const bg = document.createElement('canvas');
+    const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    const paths = GIFTS.map(x => x.s.map(([d, f, s, w]) => ({ p: new Path2D(d), f, s, w })));
+    const F = ['brows', 'eyes', 'mouth'];
+    const spring = {}; F.forEach(k => spring[k] = { x: 60, v: 0 });
+    let W = 0, H = 0, dpr = 1, L = null, T = 0, phase = '', since = 0, verdictAt = 0, lastV = null, parts = [];
+
+    /* ---------- layout ---------- */
+    function layout() {
+      const w = host.clientWidth || 360, h = host.clientHeight || 640, d = Math.min(window.devicePixelRatio || 1, 2);
+      if (w === W && h === H && d === dpr) return;
+      W = w; H = h; dpr = d;
+      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      const land = W > H * 1.02;
+      const gw = clamp(Math.min(W, H) * .11, 38, 64);
+      let s, fx, fy, gran, gift, say;
+      if (!land) {
+        s = Math.max(.67, Math.min((W - gw - 4) / 400, (H - 185) / 492, 1.5));
+        fx = gw + (W - gw - 400 * s) / 2; fy = H - 492 * s;
+        const zh = Math.max(150, fy + 30 * s);
+        const gs = Math.min((zh - 22) / 232, W * .7 / 250, 1.5);
+        gran = { x: W * (fy < 100 ? .18 : .35), y: zh - 6, s: gs };   // short screens: clear of the crown
+        const gz = Math.min(W * .27, zh * .46, 160);
+        gift = { x: W - gz / 2 - 10, y: zh - gz / 2 - 8, s: gz };
+        say = { x: W * .76, y: Math.max(62, zh - gz - 50), w: W * .46 };
+      } else {
+        s = Math.max(.67, Math.min((H - 6) / 510, (W * .62 - gw) / 400));   // headroom for raised brows and crown
+        const fw = 400 * s + gw, zw = Math.min(W - fw, H * .95), left = (W - fw - zw) / 2;
+        fx = left + zw + gw; fy = H - 492 * s;
+        const gs = Math.min(zw / 250, H * .62 / 232);
+        gran = { x: left + zw * .5, y: H * .7, s: gs };
+        const gz = Math.min(H * .24, zw * .4, 190);
+        gift = { x: left + zw * .5, y: H - gz / 2 - H * .03, s: gz };
+        say = { x: left + zw * .5, y: Math.max(64, gran.y - 232 * gs - 18), w: zw * .94 };
+      }
+      L = { s, fx, fy, gw, gran, gift, say, land };
+      paintRoom();
+    }
+
+    function bands() {
+      layout();
+      const r = host.getBoundingClientRect(), k = r.width / W || 1;
+      const out = {};
+      [['brows', 92, 200], ['eyes', 200, 308], ['mouth', 308, 472]].forEach(([n, a, b]) => {
+        const left = r.left + Math.max(0, L.fx - L.gw) * k, right = r.left + Math.min(W, L.fx + 400 * L.s) * k;
+        const top = r.top + (L.fy + a * L.s) * k, bottom = r.top + Math.min(H, L.fy + b * L.s) * k;
+        out[n] = { x: left, y: top, left, top, right, bottom, width: right - left, height: bottom - top };
+      });
+      return out;
+    }
+
+    /* ---------- drawing helpers ---------- */
+    const ell = (x, y, rx, ry = rx, rot = 0) => { g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot, 0, TAU); };
+    const paint = (fill, stroke, w) => { if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } };
+    const dot = (x, y, r, fill, stroke, w) => { ell(x, y, r); paint(fill, stroke, w); };
+    const path = (d, fill, stroke = INK, w = 5) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(p); } };
+    const line = (pts, stroke, w) => { g.beginPath(); g.moveTo(pts[0], pts[1]); if (pts.length === 6) g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); };
+    const rrect = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+    function blob(pts) { // smooth closed curve through points
+      const n = pts.length; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 0; i < n; i++) {
+        const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], d = pts[(i + 2) % n];
+        g.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]);
+      }
+      g.closePath();
+    }
+    function star(x, y, r, fill) {
+      g.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8, q = i % 2 ? r * .34 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+      g.closePath(); paint(fill);
+    }
+    function heart(x, y, r, fill) {
+      g.beginPath(); g.moveTo(x, y + r);
+      g.bezierCurveTo(x - r * 1.8, y - r * .2, x - r * .7, y - r * 1.4, x, y - r * .45);
+      g.bezierCurveTo(x + r * .7, y - r * 1.4, x + r * 1.8, y - r * .2, x, y + r);
+      paint(fill, INK, 2);
+    }
+    function gift(n, x, y, size, rot = 0) {
+      g.save(); g.translate(x, y); g.rotate(rot); g.scale(size / 100, size / 100); g.translate(-50, -50);
+      g.lineJoin = g.lineCap = 'round';
+      for (const q of paths[clamp((n | 0) - 1, 0, 11)]) { if (q.f !== 'none') { g.fillStyle = q.f; g.fill(q.p); } if (q.s) { g.strokeStyle = q.s; g.lineWidth = q.w; g.stroke(q.p); } }
+      g.restore();
+    }
+
+    /* ---------- room (cached) ---------- */
+    let bulbs = [];
+    function paintRoom() {
+      bg.width = cv.width; bg.height = cv.height;
+      const keep = g; g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineJoin = g.lineCap = 'round';
+      const wall = g.createRadialGradient(W * .4, H * .3, 20, W * .5, H * .5, Math.max(W, H) * .85);
+      wall.addColorStop(0, '#b3453a'); wall.addColorStop(.55, '#82273a'); wall.addColorStop(1, '#43112a');
+      g.fillStyle = wall; g.fillRect(0, 0, W, H);
+      g.globalAlpha = .09;
+      for (let x = 10; x < W; x += 46) { g.fillStyle = CREAM; g.fillRect(x, 0, 14, H); }
+      g.globalAlpha = .16;
+      for (let y = 40, r = 0; y < H; y += 70, r++) for (let x = 40 + (r % 2) * 23; x < W; x += 46) star(x, y, 6, CREAM);
+      g.globalAlpha = 1;
+      // window with snow
+      const G = L.gran, ww = 96 * G.s, wx = L.land ? G.x - 150 * G.s : W * .02, wy = L.land ? G.y - 235 * G.s : 38;
+      g.fillStyle = '#172a55'; g.fillRect(wx, wy, ww, ww * 1.15);
+      for (let i = 0; i < 24; i++) dot(wx + (i * 37 % 89) / 89 * ww, wy + (i * 53 % 97) / 97 * ww, 1 + i % 3 * .7, '#dfeaff');
+      ell(wx + ww * .7, wy + ww * .26, ww * .11); paint('#ffeaa6');
+      line([wx + ww / 2, wy, wx + ww / 2, wy + ww * 1.15], '#f3d9ac', 5 * G.s);
+      line([wx, wy + ww * .55, wx + ww, wy + ww * .55], '#f3d9ac', 5 * G.s);
+      g.strokeStyle = '#f3d9ac'; g.lineWidth = 9 * G.s; g.strokeRect(wx, wy, ww, ww * 1.15);
+      // tree
+      const th = L.land ? H * .7 : Math.min(G.s * 170, (G.y - L.gift.s) * .85), tx = L.land ? G.x + 140 * G.s : W * .84, ty = L.land ? H * .78 : G.y - L.gift.s * .8;
+      for (let i = 0; i < 4; i++) {
+        const y = ty - th * .12 - i * th * .2, w = th * (.36 - i * .065);
+        g.beginPath(); g.moveTo(tx, y - th * .3);
+        g.quadraticCurveTo(tx + w * .5, y - th * .08, tx + w, y);
+        g.quadraticCurveTo(tx, y - th * .06, tx - w, y);
+        g.quadraticCurveTo(tx - w * .5, y - th * .08, tx, y - th * .3);
+        paint(i % 2 ? '#1d6b47' : '#175a3f', '#0f3b2c', 3);
+        for (let j = 0; j < 3; j++) dot(tx + (j - 1) * w * .55, y - th * .05 - (j % 2) * th * .05, th * .018 + 1.5, [GOLD, RED, '#7fd8ff'][(i + j) % 3]);
+      }
+      star(tx, ty - th * 1.02, th * .08 + 4, GOLD);
+      // table
+      const tyy = L.land ? H * .78 : G.y - 10 * G.s;
+      const tw = L.land ? L.fx : W;
+      g.fillStyle = '#f1e1c2'; g.fillRect(0, tyy, tw, H - tyy);
+      g.globalAlpha = .28; g.fillStyle = '#c8332f';
+      for (let x = 0; x < tw; x += 36) g.fillRect(x, tyy, 18, H - tyy);
+      for (let y = tyy; y < H; y += 36) g.fillRect(0, y, tw, 18);
+      g.globalAlpha = 1;
+      line([0, tyy, tw, tyy], INK, 4);
+      // torn wrapping paper
+      const scrap = (x, y, sz, a, c1, c2) => {
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(sz / 40, sz / 40);
+        const p = new Path2D('M-40 -14L-20 -20L-8 -12L8 -24L22 -10L40 -16L30 2L38 16L14 12L2 24L-14 12L-34 18L-28 2Z');
+        g.fillStyle = c1; g.fill(p); g.save(); g.clip(p); for (let i = -50; i < 60; i += 17) line([i, 30, i + 30, -30], c2, 5); g.restore();
+        g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(p); g.restore();
+      };
+      const u = Math.min(W, H) / 360;
+      scrap(W * .04, L.land ? H * .93 : G.y - 2, 24 * u, .3, '#22a06b', GOLD);
+      scrap(L.land ? G.x + 170 * G.s : W * .66, L.land ? H * .95 : G.y + 4, 20 * u, -.5, '#2f7de0', CREAM);
+      scrap(L.land ? G.x - 130 * G.s : W * .99, L.land ? H * .82 : L.fy + 300 * L.s, 26 * u, 1.2, '#e8413c', CREAM);
+      // light wire
+      bulbs = [];
+      const n = Math.max(3, Math.round(W / 190)), seg = W / n;
+      for (let i = 0; i < n; i++) {
+        line([i * seg, 4, i * seg + seg / 2, 30, (i + 1) * seg, 4], '#17301f', 3);
+        for (let j = 1; j < 5; j++) { const t = j / 5; bulbs.push({ x: (i + t) * seg, y: 4 * (1 - t) * (1 - t) + 60 * t * (1 - t) + 4 * t * t, c: ['#ffd24a', '#ff5a4d', '#5fe08c', '#6cc4ff'][bulbs.length % 4] }); }
+      }
+      g = keep;
+    }
+    function lights(calm) {
+      const r = clamp(Math.min(W, H) / 70, 4.5, 8);
+      bulbs.forEach((b, i) => {
+        const a = calm ? .75 : .55 + .45 * Math.sin(T * 2.2 + i * 1.7);
+        g.globalAlpha = .12 + .2 * a; dot(b.x, b.y + r, r * 2.8, b.c);
+        g.globalAlpha = .7 + .3 * a; ell(b.x, b.y + r, r * .72, r); paint(b.c, INK, 1.5);
+        g.globalAlpha = 1; dot(b.x - r * .2, b.y + r * .6, r * .22, '#fff');
+      });
+    }
+
+    /* ---------- the player's face (units: 400 x 492) ---------- */
+    function face(view, calm, judging) {
+      const b = spring.brows, e = spring.eyes, m = spring.mouth;
+      const K = key(MOUTH, m.x), manic = clamp((m.x - 74) / 26, 0, 1), glum = clamp((46 - m.x) / 46, 0, 1);
+      const wob = calm ? 0 : clamp((m.v + e.v + b.v) * .05, -16, 16);
+      const jaw = Math.max(0, K[4] - 40) * .5 - glum * 4 + clamp(m.v * -.05, -12, 14);
+      const cheek = manic * 22 + glum * -6 + (view.held === 'mouth' ? 7 : 0);
+      const lift = clamp((b.x - 60) * .45, -6, 22) + clamp(b.v * .05, -12, 12);
+      const jit = (k, a) => !calm && judging && mood(view.face[k]) === 'manic' ? Math.sin(T * 61 + k.length) * a : 0;
+      g.lineJoin = g.lineCap = 'round';
+      g.save(); g.translate(jit('mouth', 2), 0);
+
+      // ears
+      [-1, 1].forEach(sd => {
+        const x = 200 + sd * (170 + cheek * .4), y = 258 - (e.x - 60) * .2 + wob * sd * .5;
+        ell(x, y, 27, 40 + wob * .4, sd * (.2 + manic * .3)); paint(SKIN, INK, 7);
+        line([x - sd * 4, y - 18, x + sd * 15, y, x - sd * 2, y + 17], SHADE, 7);
+      });
+      // head
+      const head = [[200, 62 - lift + wob * .4], [305, 82 - lift * .7], [362, 170 - wob * .3], [364 + cheek * .4, 270], [370 + cheek + wob, 362], [318 + cheek * .5, 440 + jaw * .7], [200 + wob * .5, 476 + jaw], [82 - cheek * .5, 440 + jaw * .7], [30 - cheek + wob, 362], [36 - cheek * .4, 270], [38, 170 + wob * .3], [95, 82 - lift * .7]];
+      g.save(); g.translate(5, 12); blob(head); paint('rgba(40,5,20,.3)'); g.restore();
+      blob(head); paint(SKIN);
+      g.save(); g.clip();
+      ell(200, 500 + jaw, 210, 60); paint('rgba(214,108,80,.35)');
+      ell(110, 130, 70, 40, -.5); paint('rgba(255,235,200,.5)');
+      g.restore();
+      blob(head); paint(null, INK, 9);
+      // hair tufts
+      [-1, 1].forEach(sd => { g.save(); g.translate(200 + sd * 150, 120 - lift * .5); g.scale(sd, 1); path('M-6 -28Q34 -34 36 6Q22 -2 20 8Q42 22 30 48Q20 28 8 30Q16 6 -6 -28Z', '#8a4628', INK, 6); g.restore(); });
+      // paper crown
+      g.save(); g.translate(200, 82 - lift + wob * .4); g.rotate(-.04 + (calm ? 0 : wob * .006));
+      path('M-108 12L-122 -66L-72 -30L-38 -76L0 -34L40 -78L72 -32L122 -68L108 12Q0 -22 -108 12Z', '#21a06a', INK, 7);
+      path('M-104 -6Q0 -36 104 -6', null, GOLD, 7);
+      [-60, 0, 60].forEach(x => star(x, -28 + Math.abs(x) * .1, 8, CREAM));
+      g.restore();
+
+      // glows behind features while being judged
+      if (judging) F.forEach(k => {
+        const md = mood(view.face[k]), y = k === 'brows' ? 158 : k === 'eyes' ? 250 : 388;
+        const rg = g.createRadialGradient(0, 0, 10, 0, 0, 170);
+        rg.addColorStop(0, md === 'good' ? 'rgba(255,205,50,.75)' : md === 'glum' ? 'rgba(70,150,255,.6)' : 'rgba(255,45,40,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.save(); g.translate(200, y); g.scale(1.1, k === 'mouth' ? .5 : .35); ell(0, 0, 170); g.fillStyle = rg; g.fill(); g.restore();
+      });
+
+      // cheeks
+      const rosy = clamp((m.x - 35) / 40, 0, 1);
+      [-1, 1].forEach(sd => { g.globalAlpha = .25 + .45 * rosy; ell(200 + sd * (132 + cheek * .8), 332 - (m.x - 60) * .35, 34 + manic * 6, 24); paint(BLUSH); g.globalAlpha = 1; });
+
+      mouth(view, K, manic, glum, calm, jit);
+      eyes(view, calm, jit);
+      // nose
+      const ny = 318 - (m.x - 60) * .14 + (e.v + m.v) * .02;
+      path(`M178 ${ny - 34}C180 ${ny - 12} 156 ${ny - 6} 162 ${ny + 12}C166 ${ny + 28} 186 ${ny + 22} 200 ${ny + 27}C214 ${ny + 22} 234 ${ny + 28} 238 ${ny + 12}C244 ${ny - 6} 220 ${ny - 12} 222 ${ny - 34}`, '#f39a7c', INK, 6);
+      ell(188, ny - 4, 8, 12, .4); paint('rgba(255,240,220,.65)');
+      brows(view, jit);
+
+      // grabbed feature: rubber pull marks
+      if (view.held && spring[view.held]) {
+        const y = { brows: 158, eyes: 250, mouth: 385 }[view.held];
+        [-1, 1].forEach(sd => [-22, 0, 22].forEach(d => line([200 + sd * (184 + cheek * .5), y + d, 200 + sd * (200 + cheek * .5), y + d * 1.5], CREAM, 6)));
+      }
+      g.restore();
+    }
+
+    function brows(view, jit) {
+      const K = key(BROW, spring.brows.x), [, lift, inner, outer, arch, asym] = K;
+      [-1, 1].forEach(sd => {
+        const up = lift + (sd < 0 ? asym : -asym * .3), j = jit('brows', 4) * sd;
+        const ix = 200 + sd * 30, ox = 200 + sd * 142, iy = 188 - up + inner + j, oy = 188 - up + outer - j, mx = (ix + ox) / 2, my = (iy + oy) / 2 - arch * 1.3;
+        g.beginPath(); g.moveTo(ix, iy - 14); g.quadraticCurveTo(mx, my - 22, ox, oy);
+        g.quadraticCurveTo(mx, my + 8, ix, iy + 13); g.closePath();
+        paint('#6b2f1b', INK, 9);
+        if (spring.brows.x > 78) line([mx - 26, my - 24, mx - 36, my - 44], '#6b2f1b', 6), line([mx, my - 24, mx, my - 48], '#6b2f1b', 6), line([mx + 26, my - 18, mx + 38, my - 36], '#6b2f1b', 6);
+        if (spring.brows.x < 45) line([200 + sd * 8, 150 - up, 200 + sd * 13, 178 - up], SHADE, 7);
+      });
+    }
+
+    function eyes(view, calm, jit) {
+      const x = spring.eyes.x, [, rx0, ry0, pu, lid, slant, veins, asym] = key(EYE, x);
+      [-1, 1].forEach(sd => {
+        const grow = 1 + (sd > 0 ? asym : -asym * .4), rx = rx0 * grow, ry = ry0 * grow * (1 + clamp(spring.eyes.v * .0012 * sd, -.15, .15));
+        const cx = 200 + sd * (68 + Math.max(0, rx - 46) * .7) + jit('eyes', 3) * sd, cy = 244 - (x - 60) * .12;
+        ell(cx, cy, rx, ry); paint('#fffdf6', null);
+        g.save(); g.clip();
+        if (veins > .05) for (let i = 0; i < 7; i++) {
+          const a = i * .9 + (sd > 0 ? .3 : 1.4), r = 1.05;
+          line([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, cx + Math.cos(a + .3) * rx * .65, cy + Math.sin(a + .3) * ry * .65, cx + Math.cos(a) * rx * (1 - .55 * veins), cy + Math.sin(a) * ry * (1 - .55 * veins)], '#e0392f', 2.5);
+        }
+        const px = cx - sd * (x > 76 ? 0 : 6) + jit('eyes', 2), py = cy + (x < 45 ? 14 : 2);
+        if (x >= 46 && x <= 77) {
+          dot(px, py, pu, '#2f7a57', INK, 4); dot(px, py, pu * .65, INK);
+          dot(px - pu * .35, py - pu * .42, pu * .36, '#fff'); dot(px + pu * .4, py + pu * .3, pu * .18, '#fff'); star(px + pu * .28, py - pu * .3, pu * .28, '#fff');
+        } else {
+          dot(px, py, pu, INK); if (x < 45) dot(px - pu * .3, py - pu * .3, pu * .28, '#fff');
+        }
+        if (lid > .02) { // heavy sad lids, outer corner droops
+          const yi = cy - ry + ry * 2 * lid - slant * .7, yo = yi + slant * 1.4;
+          g.beginPath(); g.moveTo(cx - sd * (rx + 8), yi); g.quadraticCurveTo(cx, (yi + yo) / 2 - 8, cx + sd * (rx + 8), yo); g.lineTo(cx + sd * (rx + 8), cy - ry - 30); g.lineTo(cx - sd * (rx + 8), cy - ry - 30); g.closePath();
+          paint('#e59a7e', INK, 7);
+        }
+        g.restore();
+        ell(cx, cy, rx, ry); paint(null, INK, 7);
+        if (x < 45) line([cx - 24, cy + ry + 10, cx, cy + ry + 20, cx + 24, cy + ry + 10], SHADE, 7);
+        if (x >= 46 && x <= 77) line([cx - rx * .7, cy + ry * .98, cx, cy + ry * .72, cx + rx * .7, cy + ry * .98], INK, 5);
+        if (x > 77) line([cx - rx * .8, cy + ry + 9, cx, cy + ry + 18, cx + rx * .8, cy + ry + 9], SHADE, 5);
+        if (x < 32) { // welling tear
+          const ty = cy + ry * .75 + (calm ? 12 : (T * 34 + (sd > 0 ? 22 : 0)) % 44);
+          g.beginPath(); g.moveTo(cx + sd * 24, ty - 18); g.bezierCurveTo(cx + sd * 24 + 15, ty + 4, cx + sd * 24 + 9, ty + 14, cx + sd * 24, ty + 14); g.bezierCurveTo(cx + sd * 24 - 9, ty + 14, cx + sd * 24 - 15, ty + 4, cx + sd * 24, ty - 18); paint('#86ccff', INK, 3);
+        }
+      });
+    }
+
+    function mouth(view, K, manic, glum, calm, jit) {
+      const [, hw, cy0, ty0, by0, up, lo, tongue] = K, v = spring.mouth.v;
+      const Y = 387, x0 = 200 - hw, x1 = 200 + hw, cy = Y + cy0 + clamp(v * .03, -8, 8), ty = Y + ty0, by = Y + by0 + clamp(v * -.06, -14, 18) + jit('mouth', 4);
+      const kt = (ty - .25 * cy) / .75, kb = (by - .25 * cy) / .75;
+      const top = () => { g.moveTo(x0, cy); g.bezierCurveTo(x0 + hw * .35, kt, x1 - hw * .35, kt, x1, cy); };
+      const shape = () => { g.beginPath(); top(); g.bezierCurveTo(x1 - hw * .25, kb, x0 + hw * .25, kb, x0, cy); g.closePath(); };
+      // lips
+      shape(); paint(null, INK, 30); shape(); paint('#5c0f24', '#d14355', 16);
+      g.save(); shape(); g.clip();
+      if (tongue > .05) { const t = manic > .5 ? Math.sin(T * (calm ? 0 : 7)) * 5 : 0; ell(200 + t, by + 12 - tongue * 6, hw * .55, 30 * tongue); paint('#f2737d', INK, 4); line([200 + t, by - 18 * tongue, 200 + t, by + 12], '#c94a5a', 4); }
+      const teeth = (curveY, k) => {
+        g.beginPath();
+        if (k > 0) top(); else { g.moveTo(x0, cy); g.bezierCurveTo(x0 + hw * .25, kb, x1 - hw * .25, kb, x1, cy); }
+        g.strokeStyle = INK; g.lineWidth = 56; g.stroke(); g.strokeStyle = TOOTH; g.lineWidth = 48; g.stroke();
+        const n = manic > .2 ? 11 : 6;
+        for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; line([x, curveY - 34, x, curveY + 34], 'rgba(58,22,34,.55)', 3); }
+      };
+      if (up > .3) teeth(ty, 1);
+      if (lo > .5) { g.save(); g.beginPath(); g.rect(0, (ty + by) / 2 + 8, 400, 200); g.clip(); teeth(by, -1); g.restore(); }
+      g.restore();
+      shape(); paint(null, INK, 6);
+      // corners
+      [-1, 1].forEach(sd => {
+        const x = 200 + sd * hw;
+        if (spring.mouth.x >= 46) line([x - sd * 2, cy - 18, x + sd * 16, cy - 2, x + sd * 6, cy + 20], INK, 6);
+        else line([x + sd * 6, cy - 8, x + sd * 16, cy + 6, x + sd * 10, cy + 22], SHADE, 7);
+        if (manic > .3) line([x + sd * 18, cy - 30, x + sd * 34, cy - 4, x + sd * 22, cy + 28], SHADE, 6);
+      });
+      if (glum > .1) { // pouting lower lip and crumpled chin
+        const q = calm ? 0 : Math.sin(T * 17) * glum * 2;
+        ell(200, by + 25 + q, 30 + glum * 14, 12 + glum * 7); paint('#e8707a', INK, 6);
+        line([172, by + 56, 200, by + 46 + q, 228, by + 56], SHADE, 7);
+      }
+    }
+
+    /* ---------- the watcher: Gran, Grandpa, Dot (units: feet at 0,0; 232 tall) ---------- */
+    const CAST = {
+      gran: { skin: '#f4c3a4', top: '#3f6fc4', trim: '#f0d9a8', hair: '#efeaf2', hat: '#e8413c', scale: 1 },
+      grandpa: { skin: '#eeb598', top: '#6d7f3a', trim: '#c9a25a', hair: '#e6e2dc', hat: '#2f7de0', scale: 1 },
+      dot: { skin: '#f8c9a6', top: '#d8417f', trim: '#ffe08a', hair: '#d8661f', hat: '#21a06a', scale: .9 }
+    };
+    function watcher(view, calm) {
+      const who = CAST[view.who] ? view.who : 'gran', c = CAST[who], G = L.gran;
+      const t = clamp(view.turn || 0, 0, 1), front = t >= .5 || view.phase === 'react' || view.phase === 'end';
+      const react = view.phase === 'react' || view.phase === 'end' ? view.verdict : null;
+      const look = view.phase === 'look';
+      const squash = view.phase === 'turn' ? .25 + .75 * Math.abs(Math.cos(Math.PI * t)) : 1;
+      g.save(); g.translate(G.x, G.y); g.scale(G.s * c.scale, G.s * c.scale);
+      let lean = 0;
+      if (look) lean = 1.06; if (react === 'manic') g.rotate(-.1); if (react === 'good') g.translate(0, calm ? 0 : -Math.abs(Math.sin(T * 7)) * 6);
+      g.scale(squash * (lean || 1), lean || 1);
+      g.translate(0, calm || front ? 0 : Math.sin(T * 2.4) * 2.5);
+      g.lineJoin = g.lineCap = 'round';
+      const hy = -130;
+      // body
+      path('M-88 4Q-84 -68 -40 -84Q0 -96 40 -84Q84 -68 88 4Z', c.top);
+      if (front) {
+        path('M-24 -88L0 -48L24 -88Q0 -76 -24 -88Z', CREAM, INK, 4);
+        line([0, -48, 0, 4], c.trim, 6); [-34, -16].forEach(y => dot(0, y, 4.5, c.trim, INK, 2));
+      } else path('M-30 -84Q0 -60 30 -84', null, c.trim, 8);
+      if (who === 'grandpa' && front) [-1, 1].forEach(s => line([s * 46, -80, s * 40, 2], '#8b2e2e', 9));
+      // head
+      const hairBack = () => {
+        if (who === 'gran') { for (const [x, y, r] of [[-52, -20, 24], [52, -20, 24], [-60, 10, 22], [60, 10, 22], [-36, -48, 26], [36, -48, 26], [0, -58, 30]]) dot(x, hy + y, r, c.hair, INK, 4); }
+        if (who === 'dot') for (const s of [-1, 1]) { g.save(); g.translate(s * 66, hy - 4); g.rotate(s * (.5 + (calm ? 0 : Math.sin(T * 3) * .08))); ell(s * 14, 14, 20, 34, s * -.4); paint(c.hair, INK, 5); dot(0, -8, 9, '#4fc3ff', INK, 3); g.restore(); }
+      };
+      hairBack();
+      if (who !== 'dot' || front) for (const s of [-1, 1]) dot(s * 55, hy + 6, 12, c.skin, INK, 4);
+      ell(0, hy, 57, 56); paint(c.skin, INK, 5);
+      if (!front) {
+        // back of the head, humming
+        if (who === 'gran') {
+          ell(0, hy, 58, 56); paint(c.hair, INK, 5);
+          for (const s of [-1, 1]) { line([s * 52, hy - 18, s * 20, hy + 4, s * 12, hy + 24], '#bcb3c8', 4); line([s * 44, hy + 22, s * 30, hy + 36, s * 16, hy + 38], '#bcb3c8', 4); line([s * 30, hy - 40, s * 6, hy - 20, s * 4, hy - 2], '#bcb3c8', 4); }
+          line([-40, hy + 4, 40, hy + 46], INK, 8); line([-40, hy + 4, 40, hy + 46], '#d9a441', 4); // hairpin through the bun
+          dot(0, hy + 26, 24, c.hair, INK, 5); g.beginPath(); g.arc(0, hy + 26, 13, -.6, 4.2); paint(null, '#bcb3c8', 4); dot(-42, hy + 3, 6, RED, INK, 2);
+          if (!calm) for (const i of [0, 1]) { const q = (T * .5 + i * .5) % 1, nx = 70 + i * 14 + Math.sin(q * 8) * 6, ny = hy - 10 - q * 60; g.globalAlpha = 1 - q; dot(nx, ny, 6, CREAM, INK, 2); line([nx + 5, ny, nx + 5, ny - 20, nx + 15, ny - 14], CREAM, 3.5); g.globalAlpha = 1; }
+        }
+        if (who === 'grandpa') { path(`M-57 ${hy}Q-60 ${hy + 52} 0 ${hy + 54}Q60 ${hy + 52} 57 ${hy}Q40 ${hy + 26} 0 ${hy + 18}Q-40 ${hy + 26} -57 ${hy}Z`, c.hair, INK, 4); ell(-18, hy - 26, 16, 9, -.5); paint('rgba(255,245,230,.7)'); }
+        if (who === 'dot') {
+          ell(0, hy, 58, 56); paint(c.hair, INK, 5);
+          line([0, hy - 44, -6, hy, 0, hy + 52], INK, 4);
+          for (const s of [-1, 1]) { line([s * 6, hy - 30, s * 34, hy - 18, s * 52, hy + 2], '#a94c14', 4); line([s * 5, hy - 4, s * 30, hy + 12, s * 46, hy + 26], '#a94c14', 4); line([s * 14, hy - 44, s * 26, hy - 40, s * 36, hy - 32], '#ffa24a', 6); }
+        }
+      } else {
+        if (who === 'gran') for (const [x, y, r] of [[-38, -40, 17], [-12, -48, 19], [17, -47, 19], [42, -37, 16]]) dot(x, hy + y, r, c.hair, INK, 4);
+        if (who === 'grandpa') { for (const s of [-1, 1]) { dot(s * 52, hy - 12, 15, c.hair, INK, 4); dot(s * 56, hy + 6, 11, c.hair, INK, 3); } ell(-16, hy - 36, 14, 8, -.4); paint('rgba(255,245,230,.7)'); }
+        if (who === 'dot') path(`M-56 ${hy - 6}Q-52 ${hy - 66} 8 ${hy - 56}Q52 ${hy - 52} 58 ${hy - 8}Q36 ${hy - 40} 16 ${hy - 30}Q14 ${hy - 40} 18 ${hy - 46}Q-10 ${hy - 20} -56 ${hy - 6}Z`, c.hair, INK, 5);
+        gface(who, c, hy, react, look, calm);
+      }
+      // paper hat
+      g.save(); g.translate(who === 'gran' ? 6 : 0, hy - (who === 'gran' ? 66 : 50)); g.rotate(.12);
+      path('M-40 6L-44 -24L-22 -10L-9 -32L6 -12L24 -34L30 -10L46 -22L40 6Q0 -8 -40 6Z', c.hat, INK, 5); line([-36, -3, 0, -12, 36, -3], GOLD, 4);
+      g.restore();
+      // hands
+      const hand = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); ell(0, 0, 15, 17); paint(c.skin, INK, 4); line([-6, -12, -6, -2], SHADE, 3); line([2, -14, 2, -3], SHADE, 3); g.restore(); };
+      if (react === 'good') { hand(-13, -56, .5); hand(13, -56, -.5); }
+      else if (!front) { // knitting
+        const k = calm ? 0 : Math.sin(T * 9) * .12;
+        for (const s of [-1, 1]) { line([s * 74, -34, s * 100, -46], c.top, 20); line([s * 92, -34, s * 116, -90 + s * k * 40], INK, 6); line([s * 92, -34, s * 116, -90 + s * k * 40], '#d9a441', 3); hand(s * 100, -44, s * .4 + k); }
+      } else if (!react) { hand(-42, -12, .2); hand(42, -12, -.2); }
+      g.restore();
+    }
+    function gface(who, c, hy, react, look, calm) {
+      const ex = 26, ey = hy - 4, sus = look || !react;
+      const manic = react === 'manic', good = react === 'good', glum = react === 'glum', caught = react === 'caught';
+      for (const s of [-1, 1]) dot(s * 36, hy + 22, good ? 13 : 9, good ? 'rgba(238,90,90,.75)' : 'rgba(238,106,94,.4)');
+      // eyes, magnified by the glasses
+      for (const s of [-1, 1]) {
+        const x = s * ex;
+        if (good) line([x - 12, ey + 4, x, ey - 12, x + 12, ey + 4], INK, 6);
+        else {
+          const r = manic ? 20 : caught ? 17 : 16;
+          dot(x, ey, r, '#fff'); dot(x + (look ? 3 : 0), ey + (glum ? 5 : 1), manic ? 3.5 : 8, INK); if (!manic) dot(x - 2, ey - 3, 2.6, '#fff');
+          if (sus || glum || caught) { // lids: one eye narrower when staring
+            const cover = look ? (s < 0 ? .62 : .3) : caught ? .35 : glum ? .4 : .2;
+            g.save(); ell(x, ey, r, r); g.clip(); g.fillStyle = c.skin; g.fillRect(x - r, ey - r, r * 2, r * 2 * cover); line([x - r, ey - r + r * 2 * cover, x + r, ey - r + r * 2 * cover], INK, 4); if (look) { g.fillRect(x - r, ey + r * .62, r * 2, r); line([x - r, ey + r * .62, x + r, ey + r * .62], INK, 3); } g.restore();
+          }
+          ell(x, ey, r, r); paint(null, INK, 2.5);
+        }
+      }
+      // brows
+      for (const s of [-1, 1]) {
+        let a = ey - 34, b = ey - 34;
+        if (look) { a = s < 0 ? ey - 22 : ey - 42; b = s < 0 ? ey - 30 : ey - 46; }
+        if (manic) a = b = ey - 44;
+        if (glum) { a = ey - 40; b = ey - 25; }
+        if (caught) { a = ey - 20; b = ey - 42; }
+        line([s * 10, a, s * 27, (a + b) / 2 - 6, s * 44, b], who === 'dot' ? '#a94c14' : '#8d8592', who === 'grandpa' ? 11 : 6);
+      }
+      // glasses
+      const lens = s => {
+        if (who === 'grandpa') rrect(s * ex - 24, ey - 20, 48, 42, 10);
+        else { g.beginPath(); g.arc(s * ex, ey, 24, 0, TAU); }
+      };
+      for (const s of [-1, 1]) {
+        lens(s); g.fillStyle = 'rgba(190,235,255,.18)'; g.fill(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke();
+        g.strokeStyle = who === 'dot' ? '#4fc3ff' : GOLD; g.lineWidth = 3.5; g.stroke();
+        line([s * ex - 15, ey - 6, s * ex - 6, ey - 15], 'rgba(255,255,255,.9)', 3);
+        if (look) star(s * ex + 15, ey - 15, 6 + (calm ? 0 : Math.sin(T * 9) * 3), '#fff');
+      }
+      line([-4, ey - 3, 0, ey - 7, 4, ey - 3], INK, 4);
+      path(`M-7 ${hy + 8}Q-13 ${hy + 22} 1 ${hy + 22}Q13 ${hy + 22} 7 ${hy + 8}`, c.skin, INK, 3);
+      // mouth
+      const my = hy + 36;
+      if (good) path(`M-24 ${my - 5}Q0 ${my + 30} 24 ${my - 5}Q0 ${my + 3} -24 ${my - 5}Z`, '#8a1f33', INK, 4);
+      else if (manic) { ell(0, my + 4, 13, 16); paint('#6a1128', INK, 4); }
+      else if (glum) line([-17, my + 8, 0, my - 8, 17, my + 8], INK, 5);
+      else if (caught) { path(`M-19 ${my + 8}Q0 ${my - 14} 19 ${my + 8}Q0 ${my + 2} -19 ${my + 8}Z`, '#6a1128', INK, 4); }
+      else if (look) { line([-14, my + 2, 2, my + 1, 15, my - 4], INK, 5); line([19, my - 9, 18, my], SHADE, 3); }
+      else line([-12, my, 0, my + 6, 12, my], INK, 4);
+      if (who === 'grandpa') path(`M0 ${hy + 24}Q-22 ${hy + 14} -40 ${hy + 34}Q-20 ${hy + 40} 0 ${hy + 30}Q20 ${hy + 40} 40 ${hy + 34}Q22 ${hy + 14} 0 ${hy + 24}Z`, c.hair, INK, 4);
+      if (who === 'gran') for (const s of [-1, 1]) dot(s * 55, hy + 22, 5.5, GOLD, INK, 2);
+      if (who === 'dot') for (const s of [-1, 1]) for (const [a, b] of [[30, 24], [40, 20], [39, 29]]) dot(s * a, hy + b, 1.8, '#b5602c');
+    }
+
+    /* ---------- reaction: circle the culprit and point at it ---------- */
+    function accuse(view, calm) {
+      const p = calm ? 1 : clamp((T - verdictAt) / .28, 0, 1), s = L.s;
+      const k = view.culprit;
+      const browY = 165 - (key(BROW, spring.brows.x)[1] - 14);
+      const at = k === 'brows' ? [200, browY, 168, 56] : k === 'eyes' ? [200, 246, 156, 80] : k === 'mouth' ? [200, 392, Math.min(196, key(MOUTH, spring.mouth.x)[1] + 42), 84]
+        : view.finger === 'brows' ? [296, browY, 80, 56] : view.finger === 'eyes' ? [280, 246, 80, 70] : [296, 392, 80, 72];   // the finger: on the feature it was on
+      const cx = L.fx + at[0] * s, cy = L.fy + at[1] * s, rx = at[2] * s, ry = at[3] * s;
+      g.lineJoin = g.lineCap = 'round';
+      if (k === 'finger') { // the hand that was caught on the face
+        g.save(); g.translate(cx + 12 * s, cy + 24 * s); g.scale(s, s); g.rotate(-.55);
+        path('M-18 -62Q-18 -80 0 -80Q18 -80 18 -62L18 -4Q30 -18 40 -6Q50 0 46 16L46 44Q44 68 20 74L-6 74Q-30 70 -34 46L-50 14Q-54 0 -40 -2Q-30 -2 -18 16Z', '#f8bd92', INK, 7);
+        line([-6, -66, 6, -66], '#e9936f', 5); line([18, 0, 18, 22], INK, 5);
+        path('M-12 74H28L34 130H-18Z', '#e8413c', INK, 6);
+        g.restore();
+      }
+      const marker = () => {
+        g.beginPath();
+        for (let i = 0; i <= 44 * p; i++) { const a = -2.3 + i / 40 * TAU, w = 1 + Math.sin(a * 3) * .025 + i * .0016; g.lineTo(cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w); }
+      };
+      marker(); g.strokeStyle = CREAM; g.lineWidth = Math.max(9, 17 * s); g.stroke();
+      marker(); g.strokeStyle = '#e8182c'; g.lineWidth = Math.max(5, 10 * s); g.stroke();
+      // the watcher's arm, reaching toward the circle but stopping before the face
+      const G = L.gran, c = CAST[view.who] || CAST.gran;
+      const sx = G.x + 62 * G.s, sy = G.y - 56 * G.s;
+      const ang = Math.atan2(cy - sy, cx - sx);
+      const reach = (L.land ? 66 : 62) * G.s * (p + (calm ? 0 : Math.sin(T * 12) * .03));
+      const hx = sx + Math.cos(ang) * reach, hy = sy + Math.sin(ang) * reach;
+      line([sx, sy, hx, hy], INK, 30 * G.s); line([sx, sy, hx, hy], c.top, 22 * G.s);
+      g.save(); g.translate(hx, hy); g.rotate(ang); g.scale(G.s, G.s);
+      path('M-6 -17Q14 -20 18 -9L44 -9Q54 -4 44 3L20 3Q22 17 6 19Q-10 20 -8 8Z', c.skin, INK, 4);
+      line([6, 6, 18, 6], '#d98a6c', 3);
+      g.restore();
+    }
+
+    /* ---------- gauges, landing boxes and sag arrows ---------- */
+    function gauges(view, calm, judging) {
+      const s = L.s, w = L.gw, x = Math.max(w * .5, L.fx - w * .46);
+      g.lineJoin = g.lineCap = 'round';
+      [['brows', 97, 188], ['eyes', 214, 300], ['mouth', 326, 450]].forEach(([k, a, b]) => {   // clear gaps: a box belongs to one gauge
+        const y0 = L.fy + a * s, y1 = L.fy + b * s, h = y1 - y0, val = clamp(view.face[k], 0, 100);
+        const yv = v => y1 - 7 - (h - 14) * v / 100, tw = Math.min(18, w * .36);
+        if (view.sel === k) { rrect(x - tw * 1.2, y0 - 4, tw * 2.4, h + 8, 9); paint('rgba(108,196,255,.28)', '#6cc4ff', 3); }   // keyboard: the chosen feature
+        rrect(x - tw / 2, y0, tw, h, tw / 2); paint('rgba(45,8,24,.85)', view.held === k ? CREAM : INK, view.held === k ? 4 : 3);
+        // the middle: a wide gold window (the rules' zone), wider than the knob so it always shows
+        g.beginPath(); g.rect(x - tw * .95, yv(RULES.hi), tw * 1.9, yv(RULES.lo) - yv(RULES.hi)); paint('rgba(255,197,61,.5)', GOLD, 2.5);
+        line([x - tw * .95, yv(60), x + tw * .95, yv(60)], CREAM, 2.5);
+        const col = judging ? MOODC[mood(val)] : CREAM, r = Math.min(11, w * .23) * (view.held === k ? 1.25 : 1);
+        // dashed box: where this feature will be while they look
+        const land = view.land && view.land[k];
+        if (land) {
+          let top = Math.max(y0 + 1, yv(land.hi)), bot = Math.min(y1 - 1, yv(land.lo));   // never past its own gauge
+          const least = Math.min(12, h * .2);
+          if (bot - top < least) { if (top <= y0 + 1) bot = top + least; else top = bot - least; }
+          const ht = bot - top;
+          const bw = Math.max(tw * 2.6, 36);
+          g.save(); g.lineCap = 'butt';
+          rrect(x - bw / 2, top, bw, ht, 5); paint(land.bad ? 'rgba(255,60,45,.55)' : 'rgba(40,215,95,.6)', INK, 5.5);
+          g.setLineDash([5, 3]); paint(null, land.bad ? '#ffd0c8' : '#d4ffe0', 2.5);
+          g.restore();
+        }
+        dot(x, yv(val), r, col, INK, 3.5);
+        // sag arrow beside the gauge: solid, with a stem; blue ▼ sinks, orange ▲ creeps; bigger = faster
+        const n = view.sag ? view.sag[k] | 0 : 0;
+        if (n) {
+          const sp = Math.abs(n), dir = n > 0 ? 1 : -1, u = clamp(h / 90, .75, 1.3);
+          const len = (18 + sp * 9) * u, hw = (6 + sp * 2.4) * u, sw = hw * .42;
+          const px = x + Math.max(tw * 1.3, 18) + hw + 3;
+          const mid = (y0 + y1) / 2 + (calm ? 0 : (((T * 1.6) % 1) - .5) * 6 * dir);
+          const tail = mid - dir * len / 2, neck = mid - dir * len * .02;
+          g.beginPath(); g.moveTo(px - sw, tail); g.lineTo(px + sw, tail); g.lineTo(px + sw, neck); g.lineTo(px + hw, neck);
+          g.lineTo(px, mid + dir * len / 2); g.lineTo(px - hw, neck); g.lineTo(px - sw, neck); g.closePath();
+          paint(null, CREAM, 8); paint(n > 0 ? '#4fb8ff' : '#ffa01f', INK, 3);
+        }
+      });
+    }
+
+    /* ---------- gift, bubble, particles ---------- */
+    function present(view, calm) {
+      const G = L.gift, open = view.phase === 'open', age = T - since;
+      const pop = open && !calm ? clamp(age * 2.4, 0, 1) : 1, over = open && !calm ? Math.sin(pop * Math.PI) * .3 : 0;
+      ell(G.x, G.y + G.s * .46, G.s * .45, G.s * .09); paint('rgba(50,10,20,.3)');
+      if (open) { g.save(); g.translate(G.x, G.y); for (let i = 0; i < 10; i++) { g.rotate(TAU / 10); line([0, G.s * .56, 0, G.s * (.56 + .16 * pop)], GOLD, 5); } g.restore(); }
+      gift(view.gift, G.x, G.y - over * G.s * .5 - (open ? G.s * .18 * pop : 0), G.s * (open ? .5 + .5 * pop + over * .4 : .9), open && !calm ? Math.sin(age * 9) * .1 * Math.max(0, 1 - age) : 0);
+      if (open) { // the box it came in, lid flying off
+        const b = G.s * .42;
+        g.save(); g.translate(G.x, G.y + b * .5);
+        path(`M${-b} 0H${b}L${b * .86} ${b * .75}H${-b * .86}Z`, '#2f7de0', INK, 3.5);
+        line([0, 2, 0, b * .72], GOLD, b * .26); line([-b, 0, b, 0], INK, 5);
+        g.translate(-b * (1 + .5 * pop), -b * 1.5 * pop); g.rotate(-1 * pop);
+        path(`M${-b * .7} ${-b * .14}H${b * .7}V${b * .14}H${-b * .7}Z`, '#2f7de0', INK, 3.5);
+        path(`M0 ${-b * .14}Q${-b * .5} ${-b * .7} ${-b * .06} ${-b * .24}Q${b * .5} ${-b * .7} 0 ${-b * .14}Z`, GOLD, INK, 2.5);
+        g.restore();
+      }
+    }
+    function bubble(text) {
+      const P = L.say, fs = clamp(Math.min(W, H) / 20, 17, 28);
+      g.font = `900 ${fs}px "Chalkboard SE","Comic Sans MS","Trebuchet MS",sans-serif`;
+      const max = Math.max(110, P.w), words = String(text).split(' '), lines = [''];
+      words.forEach(w => { const last = lines.length - 1, q = (lines[last] + ' ' + w).trim(); if (g.measureText(q).width > max - 22 && lines[last]) lines.push(w); else lines[last] = q; });
+      const bw = Math.max(...lines.map(l => g.measureText(l).width)) + 26, bh = lines.length * fs * 1.15 + 16;
+      const x = clamp(P.x - bw / 2, 6, W - bw - 6), y = clamp(P.y - bh / 2, 8, H - bh);
+      // tail toward the speaker's head
+      const G = L.gran, hx = G.x + (L.land ? 20 : 52) * G.s, hy = G.y - (L.land ? 186 : 130) * G.s;
+      const bx = clamp(hx, x + 22, x + bw - 22), by = clamp(hy, y + 12, y + bh - 8);
+      const dx = hx - bx, dy = hy - by, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 9, ny = dx / len * 9;
+      g.beginPath(); g.moveTo(bx + nx, by + ny); g.lineTo(hx, hy); g.lineTo(bx - nx, by - ny); paint(CREAM, INK, 4);
+      rrect(x, y, bw, bh, 16); paint(CREAM, INK, 4);
+      g.beginPath(); g.moveTo(bx + nx * .7, by + ny * .7); g.lineTo(bx + dx * .5, by + dy * .5); g.lineTo(bx - nx * .7, by - ny * .7); paint(CREAM);
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+      lines.forEach((l, i) => g.fillText(l, x + bw / 2, y + 9 + fs * 1.15 * (i + .5)));
+    }
+    function burst(kind, calm) {
+      if (calm) return;
+      const G = L.gran, head = [G.x, G.y - 150 * G.s];
+      const add = (x, y, vx, vy, t, life, size) => parts.push({ x, y, vx, vy, t, life, age: 0, size, a: Math.random() * TAU });
+      const u = Math.max(.6, L.s);
+      if (kind === 'good') for (let i = 0; i < 34; i++) add(L.fx + Math.random() * 400 * L.s, L.fy + (80 + Math.random() * 380) * L.s, (Math.random() - .5) * 60, -30 - Math.random() * 90, i % 3 ? 'star' : 'heart', 1.1, (7 + Math.random() * 8) * u);
+      else if (kind === 'glum') for (let i = 0; i < 16; i++) add(L.fx + (40 + Math.random() * 320) * L.s, L.fy + (60 + Math.random() * 120) * L.s, 0, 50 + Math.random() * 90, 'drop', 1, 7 * u);
+      else if (kind === 'manic') for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; add(L.fx + (200 + Math.cos(a) * 190) * L.s, L.fy + (270 + Math.sin(a) * 210) * L.s, Math.cos(a) * 70, Math.sin(a) * 70, 'zig', .8, 12 * u); }
+      else if (kind === 'caught') for (let i = 0; i < 5; i++) add(head[0] + (i - 2) * 34 * G.s, head[1] - 56 * G.s + Math.abs(i - 2) * 12, 0, -20, 'bang', 1.2, 16 * G.s);
+      else if (kind === 'open') for (let i = 0; i < 36; i++) add(L.gift.x, L.gift.y, (Math.random() - .5) * 340, -80 - Math.random() * 260, 'paper', 1.1, 5 + Math.random() * 6);
+    }
+    function particles(dt) {
+      parts = parts.filter(p => (p.age += dt) < p.life);
+      for (const p of parts) {
+        p.x += p.vx * dt; p.y += p.vy * dt; if (p.t === 'paper') p.vy += 520 * dt;
+        g.globalAlpha = clamp((p.life - p.age) * 3, 0, 1);
+        if (p.t === 'star') star(p.x, p.y, p.size, GOLD);
+        else if (p.t === 'heart') heart(p.x, p.y, p.size * .8, '#ff5468');
+        else if (p.t === 'drop') { ell(p.x, p.y, p.size * .6, p.size); paint('#8fd0ff', INK, 2); }
+        else if (p.t === 'zig') { const s = p.size; line([p.x - s, p.y, p.x - s / 3, p.y - s / 2, p.x + s / 3, p.y + s / 2, p.x + s, p.y], INK, 8); line([p.x - s, p.y, p.x - s / 3, p.y - s / 2, p.x + s / 3, p.y + s / 2, p.x + s, p.y], RED, 4); }
+        else if (p.t === 'bang') { const s = p.size; line([p.x, p.y - s, p.x, p.y + s * .2], INK, s * .7); line([p.x, p.y - s, p.x, p.y + s * .2], GOLD, s * .35); dot(p.x, p.y + s * .8, s * .25, GOLD, INK, 2); }
+        else { g.save(); g.translate(p.x, p.y); g.rotate(p.a + p.age * 8); g.fillStyle = ['#e8413c', '#21a06a', GOLD, '#2f7de0'][(p.size | 0) % 4]; g.fillRect(-p.size, -p.size / 2, p.size * 2, p.size); g.restore(); }
+        g.globalAlpha = 1;
+      }
+    }
+
+    /* ---------- frame ---------- */
+    function render(view, dt) {
+      layout();
+      dt = Math.min(dt || 0, .1); T += dt;
+      const calm = calmQ.matches || !!view.calm;
+      for (const k of F) { // damped springs give the rubber overshoot
+        const q = spring[k], target = warp(view.face[k]);
+        const K = view.held === k ? 520 : 240, C = calm ? 2 * Math.sqrt(K) : view.held === k ? 20 : 11;
+        for (let left = dt; left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); q.v += ((target - q.x) * K - q.v * C) * h; q.x += q.v * h; }
+        q.x = clamp(q.x, -8, 108);
+      }
+      const verdict = view.phase === 'react' || view.phase === 'end' ? view.verdict : null;
+      if (view.phase !== phase) { phase = view.phase; since = T; if (phase === 'open') { parts = []; burst('open', calm); } }
+      if (verdict !== lastV) { lastV = verdict; verdictAt = T; if (verdict) burst(verdict, calm); }
+      const judging = view.phase === 'look' || view.phase === 'react';
+
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineJoin = g.lineCap = 'round';
+      lights(calm);
+      watcher(view, calm);
+      present(view, calm);
+      g.save(); g.translate(L.fx, L.fy); g.scale(L.s, L.s); face(view, calm, judging); g.restore();
+      gauges(view, calm, judging);
+      if (verdict && verdict !== 'good' && view.culprit) accuse(view, calm);
+      particles(dt);
+      if (view.say) bubble(view.say);
+    }
+
+    /* ---------- pictures for the end card and album ---------- */
+    function offscreen(w, h, draw) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const keep = g; g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+      draw(); g = keep;
+      return c.toDataURL();
+    }
+    function portrait(who, verdict) {
+      layout();
+      return offscreen(240, 260, () => {
+        const keep = L.gran; L.gran = { x: 120, y: 256, s: 1.04 };
+        watcher({ who, turn: 1, phase: 'end', verdict }, true);
+        L.gran = keep;
+      });
+    }
+    function faceImage(v) {
+      const keep = {}; F.forEach((k, i) => { keep[k] = spring[k]; spring[k] = { x: warp(v[i]), v: 0 }; });
+      const out = offscreen(176, 214, () => { g.translate(8, 10); g.scale(.4, .4); face({ face: { brows: v[0], eyes: v[1], mouth: v[2] }, held: null }, true, false); });
+      F.forEach((k) => { spring[k] = keep[k]; });
+      return out;
+    }
+
+    layout();
+    return { render, bands, portrait, faceImage };
+  }
+  return { createArt, giftSVG };
+})();
+/* ART END */
+
+const KEYS = ['brows', 'eyes', 'mouth'];
+/* per gift: name, hearts needed, sag speeds (points a second; negative creeps up), touches, hands-on seconds, late drop, secret line */
+const GIFTS = [
+  { name: 'Single sock', need: 0, sag: [0, 4, 5], touches: 2, hands: [4, 5], line: '“I knitted the other one. Nearly.”' },
+  { name: 'Sprout soap', need: 0, sag: [0, 5, 7], touches: 2, hands: [4, 5], line: '“It was on offer. All of it. I have forty.”' },
+  { name: 'Turnip photo', need: 5, sag: [0, 8, 11], touches: 2, hands: [4, 5], line: '“That’s your Uncle Keith. Good side.”' },
+  { name: 'Self-stirring mug', need: 9, sag: [-7, 0, 12], touches: 2, hands: [4, 5], line: '“It stirs at night too. You’ll get used to it.”' },
+  { name: 'Beige jumper', need: 13, sag: [-7, 11, 13], touches: 4, hands: [4, 6], line: '“I chose it to match your walls.”' },
+  { name: 'Jar of lint', need: 18, sag: [-7, 11, 13], touches: 4, hands: [4, 6], drop: true, line: '“Forty years of Grandpa’s cardigan.”' },
+  { name: 'Haunted teapot', need: 23, sag: [-8, 11, 13], touches: 4, hands: [4, 6], line: '“He only moans when it’s full.”' },
+  { name: 'Squeaking slippers', need: 28, sag: [-7, 10, 13], touches: 4, hands: [4, 6], drop: true, line: '“Now I’ll always know where you are.”' },
+  { name: 'Fish clock', need: 34, sag: [-8, 12, 14], touches: 4, hands: [3.5, 4.5], line: '“I made Gran buy it. It ticks in fish.”' },
+  { name: 'Banana cover', need: 40, sag: [-9, 12, 14], touches: 4, hands: [3.5, 4.5], line: '“Your banana was looking cold.”' },
+  { name: 'Potato with bow', need: 46, sag: [-7, 10, 13], touches: 4, hands: [4, 5], drop: true, line: '“His name is Clive. Don’t eat Clive.”' },
+  { name: 'Second single sock', need: 52, sag: [-8, 12, 14], touches: 4, hands: [4, 6], drop: true, line: '“There. A pair. I’m so proud of us.”' }
+];
+const BOXES = 5;   // gifts 1 to 5 show the dashed landing boxes
+const WHO = (n) => n >= 5 && n <= 8 ? 'grandpa' : n >= 9 && n <= 11 ? 'dot' : 'gran';
+const WHO_NAME = { gran: 'Gran', grandpa: 'Grandpa', dot: 'Cousin Dot' };
+/* lo/hi is the delighted zone: gauge, dashed box, face and verdict all use it */
+const RULES = { lo: 38, hi: 82, start: 60, guideStart: 20, settle: 0.8, turn: 1, look: 1.2, react: 0.8, reactBad: 1.8, open: 1.6, grace: 0.25, looks: 5, dropAt: 2, dropBy: 20, tap: 5, rate: 80 };
+const EMOJI = { good: '😍', glum: '😒', manic: '🤪', caught: '🫣' };
+const SAVE_KEY = 'lovely-gran-v1';
+const EPS = 1e-7;
+const $ = (id) => document.getElementById(id);
+const fine = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ---------- saved progress ---------- */
+let saveOk = true;
+function load() {
+  const d = { hearts: 0, rounds: 0, album: {}, seen: false, muted: false };
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); localStorage.setItem(SAVE_KEY + '-probe', '1'); localStorage.removeItem(SAVE_KEY + '-probe'); } catch (e) { saveOk = false; }
+  try {
+    const s = raw ? JSON.parse(raw) : null;
+    if (s && typeof s === 'object') {
+      if (Number.isFinite(s.hearts) && s.hearts >= 0) d.hearts = Math.floor(s.hearts);
+      if (Number.isFinite(s.rounds) && s.rounds >= 0) d.rounds = Math.floor(s.rounds);
+      for (let n = 1; n <= 12; n++) {
+        const a = s.album && s.album[n];
+        const okFace = a && Array.isArray(a.face) && a.face.length === 3 && a.face.every(Number.isFinite);   // hand-edited saves
+      if (a && typeof a === 'object') d.album[n] = { stars: clamp(a.stars | 0, 0, 3), face: okFace ? a.face.map((v) => clamp(v, 0, 100)) : null };
+      }
+      d.seen = !!s.seen; d.muted = !!s.muted;
+    }
+  } catch (e) { /* corrupt: start again */ }
+  return d;
+}
+function save() {
+  if (bot) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ hearts: state.hearts, rounds: state.rounds, album: state.album, seen: state.seen, muted: state.muted })); }
+  catch (e) { saveOk = false; }
+}
+
+let bot = false;   // tests: no drawing, no saving
+const saved = load();
+const state = window.state = {
+  phase: 'open', pt: 0, gift: 1, seed: 0, look: 0, looks: [], face: { brows: 60, eyes: 60, mouth: 60 }, sag: { brows: 0, eyes: 0, mouth: 0 },
+  hands: 4, left: 4, dropKey: null, dropped: false, touches: 0, maxTouches: 2, last: null, held: null, sel: 'mouth', verdict: null, culprit: null, fault: null,
+  turn: 0, idle: 0, guide: 0, tries: 0, why: null, finger: null, hint: '', challenge: null, stars: 0, share: '', unlocked: null, newGifts: [], secret: false, earned: 0, paused: false,
+  hearts: saved.hearts, rounds: saved.rounds, album: saved.album, seen: saved.seen, muted: saved.muted
+};
+let rng = Math.random;
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const unlockedGift = (n) => n === 1 || (n === 2 ? state.rounds > 0 || state.hearts >= 5 : state.hearts >= GIFTS[n - 1].need);
+const nextLocked = () => { for (let n = 2; n <= 12; n++) if (!unlockedGift(n)) return n; return 0; };
+const chevrons = (s) => s < 0 ? -1 : s === 0 ? 0 : s <= 6 ? 1 : s <= 10 ? 2 : 3;
+
+/* ---------- sound, all made here ---------- */
+let audio = null, master = null, hiss = null;
+const live = new Set();
+function wake() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audio && AC) {
+      audio = new AC();
+      master = audio.createGain(); master.gain.value = state.muted ? 0 : 1; master.connect(audio.destination);
+      hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const d = hiss.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (audio && audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch (e) { audio = null; }
+}
+function play(src, node, t, dur, vol, attack) {
+  const g = audio.createGain();
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.linearRampToValueAtTime(vol, t + (attack || 0.005));
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  node.connect(g); g.connect(master);
+  live.add(src); src.onended = () => live.delete(src);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+function tone(freq, dur, delay, type, slideTo, vol) {
+  if (bot || state.muted || !audio) return;
+  try {
+    const t = audio.currentTime + (delay || 0), o = audio.createOscillator();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    play(o, o, t, dur, vol || 0.14, 0.01);
+  } catch (e) { /* sound is optional */ }
+}
+function noise(dur, delay, type, from, to, vol) {
+  if (bot || state.muted || !audio) return;
+  try {
+    const t = audio.currentTime + (delay || 0), s = audio.createBufferSource(), f = audio.createBiquadFilter();
+    s.buffer = hiss; f.type = type; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    s.connect(f);
+    play(s, f, t, dur, vol);
+  } catch (e) { /* sound is optional */ }
+}
+/* one stretched-rubber voice that follows the drag: pitch is the value, loud only while it moves */
+let voice = null;
+function squeak(v) {
+  if (bot || state.muted || !audio) return;
+  try {
+    const t = audio.currentTime;
+    if (!voice) {
+      const o = audio.createOscillator(), lfo = audio.createOscillator(), depth = audio.createGain(), f = audio.createBiquadFilter(), g = audio.createGain();
+      o.type = 'sawtooth'; lfo.type = 'square'; lfo.frequency.value = 34; depth.gain.value = 45;
+      f.type = 'bandpass'; f.Q.value = 7; g.gain.value = 0.0001;
+      lfo.connect(depth); depth.connect(o.frequency); o.connect(f); f.connect(g); g.connect(master);
+      for (const s of [o, lfo]) { live.add(s); s.onended = () => live.delete(s); s.start(t); }
+      voice = { o, lfo, f, g };
+    }
+    const hz = 190 + v * 7;
+    voice.o.frequency.setTargetAtTime(hz, t, 0.025);
+    voice.f.frequency.setTargetAtTime(hz * 2.6, t, 0.025);
+    voice.g.gain.cancelScheduledValues(t);
+    voice.g.gain.setTargetAtTime(0.32, t, 0.012);
+    voice.g.gain.setTargetAtTime(0.0001, t + 0.09, 0.045);
+  } catch (e) { voice = null; }
+}
+function unsqueak() {
+  if (!voice) return;
+  try { const t = audio.currentTime; voice.o.stop(t + 0.25); voice.lfo.stop(t + 0.25); } catch (e) { /* already stopped */ }
+  voice = null;
+}
+/* a muted trombone note: the filter opens and shuts (wah), the long one wobbles */
+function horn(freq, dur, delay, wobble) {
+  if (bot || state.muted || !audio) return;
+  try {
+    const t = audio.currentTime + delay, o = audio.createOscillator(), f = audio.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(freq * 1.04, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+    if (wobble) for (let i = 1; i <= 6; i++) o.frequency.linearRampToValueAtTime(freq * (i % 2 ? 0.96 : 1.0) * (1 - i * 0.012), t + 0.06 + i * (dur - 0.1) / 6);
+    f.type = 'lowpass'; f.Q.value = 5;
+    f.frequency.setValueAtTime(280, t); f.frequency.linearRampToValueAtTime(1300, t + dur * 0.3); f.frequency.linearRampToValueAtTime(380, t + dur);
+    o.connect(f);
+    play(o, f, t, dur, 0.2, 0.03);
+  } catch (e) { /* sound is optional */ }
+}
+function hush() { unsqueak(); live.forEach((s) => { try { s.stop(); } catch (e) { /* already stopped */ } }); live.clear(); }
+const sfx = {
+  tick(last) { tone(last ? 2100 : 1600, 0.035, 0, 'square', 0, 0.09); tone(last ? 1050 : 800, 0.09, 0, 'sine', 0, 0.18); },
+  creak() {   // an old chair turning: a run of little groans
+    [0, 0.07, 0.13, 0.22, 0.28, 0.33, 0.44].forEach((d, i) => tone(92 + i * 9 + (i % 2) * 34, 0.09, d, 'sawtooth', 140 + i * 16, 0.09));
+    noise(0.5, 0, 'bandpass', 420, 900, 0.07);
+  },
+  drop() { tone(700, 0.3, 0, 'square', 90, 0.1); },
+  good() { [523, 659, 784, 1047].forEach((f, i) => { tone(f, 0.9, i * 0.08, 'sine', 0, 0.14); tone(f * 2.76, 0.25, i * 0.08, 'sine', 0, 0.035); }); },
+  glum() { horn(233, 0.2, 0); horn(220, 0.2, 0.2); horn(208, 0.2, 0.4); horn(185, 0.65, 0.6, true); },
+  manic() { for (let i = 0; i < 9; i++) tone(1000 + i * 130 + (i % 2) * 420, 0.09, i * 0.055, 'sine', 1500 + i * 150, 0.11); tone(900, 0.55, 0, 'square', 2600, 0.025); },
+  caught() { noise(0.25, 0, 'bandpass', 600, 2600, 0.3); tone(98, 0.4, 0.05, 'square', 80, 0.15); },
+  unwrap() { noise(0.35, 0, 'highpass', 1500, 5000, 0.2); tone(523, 0.3, 0.25, 'triangle', 1046, 0.1); },
+  win() { [659, 831, 988, 1319].forEach((f, i) => tone(f, i === 3 ? 0.8 : 0.18, i * 0.1, 'triangle', 0, 0.14)); }
+};
+
+/* ---------- rules ---------- */
+let pointer = null, keyDir = null, turnAt = 0, unturn = 0, endAt = 0, heldFor = 0;
+const isDown = () => !!pointer || !!keyDir;
+
+function startRound(gift, seed, challenge) {
+  if (seed === undefined) seed = Math.floor(Math.random() * 1679616);
+  rng = mulberry32(seed);
+  Object.assign(state, { gift, seed, challenge: challenge || null, look: 0, looks: [], guide: 0, hint: '', stars: 0, share: '', unlocked: null, newGifts: [], secret: false, earned: 0,
+    face: { brows: RULES.start, eyes: RULES.start, mouth: RULES.start } });
+  Object.assign(state, { phase: 'open', pt: 0, verdict: null, culprit: null, fault: null, held: null, turn: 0, touches: 0, last: null });
+  state.sag = { brows: 0, eyes: 0, mouth: 0 };
+  pointer = null; keyDir = null; unturn = 0; resume = null;
+  state.paused = document.hidden;   // a round never starts behind a closed album
+  $('end').style.display = 'none'; $('album').style.display = 'none';
+  sfx.unwrap(); render();
+}
+
+// Three draws per look, in a fixed order, so a code always gives the same schedule.
+function newLook() {
+  const g = GIFTS[state.gift - 1];
+  const len = g.hands[0] + rng() * (g.hands[1] - g.hands[0]);
+  const order = g.sag.slice();
+  for (let i = 2; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+  const drop = KEYS[Math.floor(rng() * 3)];
+  KEYS.forEach((k, i) => { state.sag[k] = order[i]; });
+  openHands(len, g.touches);
+  state.dropKey = g.drop ? drop : null;
+}
+function openHands(len, touches) {
+  unturn = state.turn > 0 ? 0.3 : 0;
+  Object.assign(state, { phase: 'hands', pt: 0, idle: 0, hands: len, left: len, maxTouches: touches, touches: 0, last: null, held: null,
+    verdict: null, culprit: null, fault: null, dropKey: null, dropped: false });
+  if (pointer) pointer.on = false;   // a finger left down can pick up again by moving
+}
+function guideStep(n) {
+  state.guide = n;
+  state.face = { brows: 60, eyes: 60, mouth: n === 1 ? RULES.guideStart : 60 };   // step 1 starts glum: dragging up lights the face
+  state.sag = n === 1 ? { brows: 0, eyes: 0, mouth: 6 } : { brows: 0, eyes: 4, mouth: 6 };
+  openHands(n === 1 ? 999 : 3.5, 99);   // no touch limit while learning
+  state.sel = 'mouth';
+}
+/* the round (or end card) that How to play interrupted, to go back to */
+let resume = null;
+function startGuide() {
+  if (!state.guide && state.seen) resume = JSON.stringify(state);
+  const c = state.challenge;
+  pointer = null; keyDir = null;
+  Object.assign(state, { gift: c ? c.gift : 1, look: 0, looks: [], tries: 0, hint: '', turn: 0, paused: document.hidden });
+  $('end').style.display = 'none'; $('album').style.display = 'none';
+  guideStep(1); render();
+}
+function endGuide() {
+  state.seen = true; save();
+  const c = state.challenge;
+  if (resume) {   // the rng was not touched by the guide, so the schedule carries on
+    const s = JSON.parse(resume);
+    resume = null;
+    delete s.paused; delete s.muted;
+    Object.assign(state, s, { held: null, seen: true });
+    pointer = null; keyDir = null; unturn = 0;
+    if (state.phase === 'end') { endAt = performance.now(); showCard(); }
+    render();
+  } else if (c) startRound(c.gift, c.seed, c);
+  else startRound(1);
+}
+/* guide step 1: the mouth values that are still delighted all through the look */
+const guideZone = () => [RULES.lo + state.sag.mouth * (RULES.turn + RULES.look), RULES.hi + state.sag.mouth * RULES.turn];
+const guideReady = () => state.face.mouth >= guideZone()[0] - EPS && state.face.mouth <= guideZone()[1] + EPS;
+
+/* a press on a feature: from the pointer or a key */
+function grab(k) {
+  if (state.phase !== 'hands' || !k) return false;
+  if (k !== state.last && state.touches >= state.maxTouches) { state.hint = 'No touches left'; return false; }
+  state.held = k; state.sel = k; heldFor = 0; state.idle = 0;
+  return true;
+}
+function countTouch() { if (state.held && state.held !== state.last) { state.touches++; state.last = state.held; } }
+function setHeld(v) {
+  const k = state.held;
+  if (!k || (state.phase !== 'hands' && state.phase !== 'turn')) return;
+  v = clamp(v, 0, 100);
+  if (Math.abs(v - state.face[k]) < 0.01) return;
+  if (pointer ? Math.abs(v - pointer.from) >= 3 : true) countTouch();
+  state.face[k] = v;
+  squeak(v);
+}
+function release() {
+  unsqueak();
+  if (!state.held) return;
+  const k = state.held;
+  state.held = null; state.idle = 0;
+  if (!state.guide || state.phase !== 'hands') return;
+  if (state.guide === 1) {   // only the mouth counts here: brows and eyes spring back
+    if (k !== 'mouth') state.face[k] = RULES.start;
+    const [lo, hi] = guideZone(), v = state.face.mouth;
+    if (guideReady()) state.hint = '';
+    else if (v > hi) state.hint = 'Too much! Lower ↓';
+    else if (k !== 'mouth') state.hint = 'Now the MOUTH: drag up ↑';
+    else state.hint = v < lo ? 'Higher! ↑' : '';
+  } else state.left = Math.max(state.left, RULES.settle);   // she waits until you have stopped
+}
+/* a new press or key while she is turning or looking */
+function pressedNow() {
+  if (state.phase === 'turn' || state.phase === 'look') caught();
+}
+function caught() {
+  state.finger = state.held || (pointer ? bandAt(pointer.x, pointer.y) : state.sel) || 'mouth';   // what the finger was on
+  state.fault = { verdict: 'caught', culprit: 'finger' };
+  react();
+}
+function startTurn() {
+  state.phase = 'turn'; state.pt = 0; state.hint = '';
+  turnAt = 0; unturn = 0; sfx.creak();
+}
+function judge() {
+  if (state.fault) return;
+  let worst = null;
+  for (const k of KEYS) {
+    const v = state.face[k];
+    const out = v < RULES.lo - EPS ? 'glum' : v > RULES.hi + EPS ? 'manic' : null;
+    if (out && !worst) worst = { verdict: out, culprit: k };
+  }
+  if (worst) state.fault = worst;
+}
+function react() {
+  const f = state.fault || { verdict: 'good', culprit: null };
+  state.phase = 'react'; state.pt = 0; state.held = null; state.turn = 1;
+  state.verdict = f.verdict; state.culprit = f.culprit;
+  unsqueak(); sfx[f.verdict]();
+  if (!state.guide) {
+    state.looks.push(f.verdict);
+    if (f.verdict === 'good') {
+      state.hearts++; state.earned++;
+      const a = state.album[state.gift] || (state.album[state.gift] = { stars: 0, face: null });
+      a.face = KEYS.map((k) => Math.round(state.face[k]));
+      save();
+    }
+  }
+}
+function afterReact() {
+  if (state.guide) {
+    if (state.verdict === 'good') return state.guide === 1 ? guideStep(2) : endGuide();
+    if (state.guide === 2) { state.tries++; state.why = state.culprit; }   // never ends by itself: show the fix, try again (Skip leaves)
+    return guideStep(state.guide);
+  }
+  if (state.verdict !== 'good') state.face = { brows: RULES.start, eyes: RULES.start, mouth: RULES.start };   // shake it off
+  state.look++;
+  if (state.look >= RULES.looks) finish(); else newLook();
+}
+function finish() {
+  const good = state.looks.filter((v) => v === 'good').length;
+  state.stars = Math.max(0, good - 2);
+  const before = []; for (let n = 1; n <= 12; n++) before[n] = n === 2 ? state.rounds > 0 || state.hearts - state.earned >= 5 : n === 1 || state.hearts - state.earned >= GIFTS[n - 1].need;
+  state.rounds++;
+  state.newGifts = [];
+  for (let n = 2; n <= 12; n++) if (!before[n] && unlockedGift(n)) state.newGifts.push(n);
+  state.unlocked = state.newGifts[0] || null;
+  const a = state.album[state.gift] || (state.album[state.gift] = { stars: 0, face: null });
+  state.secret = state.stars === 3 && a.stars < 3;
+  a.stars = Math.max(a.stars, state.stars);
+  state.phase = 'end'; state.held = null; pointer = null; keyDir = null;
+  endAt = performance.now();
+  state.share = shareText();
+  save();
+  if (state.stars) sfx.win();
+  showCard();
+}
+const starText = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+function code() { return 'g-' + String(state.gift).padStart(2, '0') + '-' + state.seed.toString(36).padStart(4, '0') + '-' + state.stars; }
+function shareText() {
+  return 'Lovely, Gran! 🎁 ' + GIFTS[state.gift - 1].name + ' ' + starText(state.stars) + '\n' + state.looks.map((v) => EMOJI[v]).join('') +
+    '\nCan you fool Gran better?' + (SHARE_URL ? ' ' + SHARE_URL + '#' + code() : '');
+}
+function parseCode(h) {
+  const m = /^#?g-(0[1-9]|1[0-2])-([0-9a-z]{4})-([0-3])$/.exec(h || '');
+  return m ? { gift: Number(m[1]), seed: parseInt(m[2], 36), stars: Number(m[3]) } : null;
+}
+
+/* one clock for everything: step from event to event */
+function update(dt) {
+  if (state.paused) return;
+  let guard = 0;
+  while (dt > EPS && guard++ < 200) {
+    const ph = state.phase;
+    if (ph === 'end') return;
+    let step = dt;
+    if (ph === 'open') {
+      step = Math.min(dt, RULES.open - state.pt);
+      state.pt += step;
+      if (state.pt >= RULES.open - EPS) newLook();
+    } else if (ph === 'hands') {
+      const g1 = state.guide === 1;
+      const marks = g1 ? [] : [RULES.dropAt, 1.5, 1, 0.5];
+      step = Math.min(dt, state.left);
+      for (const m of marks) if (state.left > m + EPS) step = Math.min(step, state.left - m);
+      const ready = g1 && !isDown() && guideReady();   // a good mouth holds still until she turns
+      if (ready && state.hint) state.hint = 'That’s it! Hands off';   // e.g. a mouth too high that has sunk into place
+      if (ready && state.idle < RULES.settle - EPS) step = Math.min(step, RULES.settle - state.idle);
+      sagBy(step, g1 ? guideZone()[1] : 0);   // step 1 waits for you: only a mouth pushed too high sinks
+      const was = state.left;
+      state.left -= step; state.pt += step;
+      if (!isDown()) state.idle += step;
+      for (const m of marks) if (was > m + EPS && state.left <= m + EPS) {
+        if (m === RULES.dropAt && state.dropKey) {
+          state.face[state.dropKey] = clamp(state.face[state.dropKey] - RULES.dropBy, 0, 100);
+          if (pointer && state.held === state.dropKey) { pointer.base -= RULES.dropBy; }
+          state.touches = Math.max(0, state.touches - 1);   // the hiccup gives a touch back
+          state.dropped = true; sfx.drop();
+        }
+        if (m <= 1.5 && !(m === 1.5 && WHO(state.gift) === 'grandpa' && !state.guide)) sfx.tick(m === 0.5);
+      }
+      if (g1 ? ready && state.idle >= RULES.settle - EPS : state.left <= EPS) startTurn();
+    } else if (ph === 'turn') {
+      step = Math.min(dt, RULES.turn - state.pt);
+      if (isDown() && state.pt < RULES.grace - EPS) step = Math.min(step, RULES.grace - state.pt);
+      sagBy(step, 0);
+      state.pt += step;
+      state.turn = state.pt / RULES.turn;
+      if (isDown() && state.pt >= RULES.grace - EPS) { caught(); }
+      else if (state.pt >= RULES.turn - EPS) { state.phase = 'look'; state.pt = 0; state.held = null; judge(); }
+    } else if (ph === 'look') {
+      step = Math.min(dt, RULES.look - state.pt);
+      for (const k of KEYS) {   // stop at the first crossing, so the first fault is the one she names
+        const s = state.sag[k], v = state.face[k];
+        const t = s > 0 && v > RULES.lo + EPS ? (v - RULES.lo) / s : s < 0 && v < RULES.hi - EPS ? (RULES.hi - v) / -s : null;
+        if (t !== null && !state.fault && t < step - 1e-4) step = t + 1e-4;
+      }
+      sagBy(step, 0);
+      state.pt += step;
+      judge();
+      if (state.pt >= RULES.look - EPS) react();
+    } else if (ph === 'react') {
+      const dur = state.verdict === 'good' ? RULES.react : RULES.reactBad;   // time to read why
+      step = Math.min(dt, dur - state.pt);
+      state.pt += step;
+      if (state.pt >= dur - EPS) afterReact();
+    }
+    dt -= Math.max(step, 0);
+  }
+}
+function sagBy(t, floor) {
+  if (state.held) { heldFor += t; if (heldFor >= 0.3 && state.phase === 'hands') countTouch(); }
+  for (const k of KEYS) {
+    if (k === state.held) continue;
+    // the face she caught stays as it was, so gauge and face show what failed
+    if (state.phase === 'look' && state.fault && state.fault.culprit === k) continue;
+    const s = state.sag[k];
+    let v = state.face[k] - s * t;
+    if (floor && s > 0) v = Math.max(v, Math.min(state.face[k], floor));
+    state.face[k] = clamp(v, 0, 100);
+  }
+}
+function keyStep(t) {
+  if (!keyDir) return;
+  keyDir.t += t;
+  if (keyDir.t > 0.25 && state.held) setHeld(state.face[state.held] + keyDir.dir * RULES.rate * t);
+}
+
+/* ---------- drawing ---------- */
+const art = createArt($('art'));
+const cache = new Map();
+function put(id, prop, v) { const k = id + prop; if (cache.get(k) !== v) { cache.set(k, v); $(id)[prop] = v; } }
+/* [strip colour, what to do, detail, the relative's words for the bubble]: the strip and bubble never say the same */
+function sayText() {
+  const s = state, who = WHO_NAME[WHO(s.gift)], g = GIFTS[s.gift - 1];
+  if (s.phase === 'react') {
+    if (s.verdict === 'good') return ['good', s.guide ? 'That’s the face!' : 'Fooled ' + who + '!', s.guide ? 'Now you have it' : '+1 ♥', 'Oh, you LOVE it!'];
+    if (s.verdict === 'caught') return ['caught', 'Let go sooner', 'No touching once ' + who + ' turns', 'I saw that finger!'];
+    const part = { brows: 'eyebrow', eyes: 'eye', mouth: 'mouth' }[s.culprit], it = s.culprit === 'mouth' ? 'mouth' : part + 's';
+    if (s.verdict === 'glum') return ['glum', 'Leave the ' + it + ' higher', 'It sank too low', 'Glum ' + it + '!'];
+    return ['manic', 'Leave the ' + it + ' lower', 'That was too high', 'Too much ' + part + '!'];
+  }
+  if (s.phase === 'turn') return ['', 'HANDS OFF!', who + ' is turning…', 'Hm?'];
+  if (s.phase === 'look') return ['', 'Hold that face!', who + ' is looking…', s.fault ? 'Hmm…' : 'Well?'];
+  if (s.phase === 'open') return ['', s.challenge ? 'Beat ' + starText(s.challenge.stars) + ' on this!' : 'Look thrilled!', g.name, 'For you!'];
+  if (s.guide === 1) return ['', 'A sock?! Look thrilled!', 'It sinks ▼ so leave it high', ''];
+  if (s.guide === 2) {
+    if (!s.tries) return ['', 'Two sink ▼ Fix both!', 'Make the boxes green', ''];
+    const f = guideFix();   // after a miss: name the exact next move, the same one the hand shows
+    return ['', f ? 'Drag the ' + { brows: 'BROWS', eyes: 'EYES', mouth: 'MOUTH' }[f.k] + (f.dir > 0 ? ' up ↑' : ' down ↓') : 'Good! Let go and wait',
+      s.why === 'finger' ? 'Let go before ' + who + ' turns' : 'Turn both boxes green', ''];
+  }
+  if (s.phase === 'hands') {
+    if (s.dropped) return ['', 'Hiccup! ' + { brows: 'Brows', eyes: 'Eyes', mouth: 'Mouth' }[s.dropKey] + ' dropped!', 'Pull it back up!', ''];
+    // the first late-drop gift (and any met before it) warns ahead of time
+    let tip = g.drop && (s.gift === 6 || !s.album[6]) ? 'A drop is coming: save a touch!' : s.gift < 4 ? 'Make the boxes green' : s.gift <= BOXES ? '▲ creeps up. Boxes green!' : '▼ sinks   ▲ creeps up';
+    // the first real round says how many touches there are
+    if (s.rounds === 0 && !g.drop && (s.gift < 4 || s.look === 0)) tip = 'You get ' + s.maxTouches + ' touches per look';
+    return ['', who + ' looked away. Quick!', tip, ''];
+  }
+  return ['', '', '', ''];
+}
+/* the dashed box: where a feature will be while they look (easy gifts and the guide) */
+function landing() {
+  const s = state, out = {};
+  if (!((s.guide || s.gift <= BOXES) && (s.phase === 'hands' || s.phase === 'turn'))) return out;
+  for (const k of KEYS) {
+    const v = s.face[k], sag = s.sag[k];
+    if (!sag) continue;
+    const wait = s.phase === 'turn' ? RULES.turn - s.pt : RULES.turn + (s.guide === 1 ? 0 : s.left);
+    const a = clamp(v - sag * wait, 0, 100), b = clamp(v - sag * (wait + RULES.look), 0, 100);
+    const top = Math.max(a, b), low = Math.min(a, b), mid = (top + low) / 2, half = Math.max(8, (top - low) / 2);
+    out[k] = { lo: mid - half, hi: mid + half, bad: low < RULES.lo - EPS || top > RULES.hi + EPS };
+  }
+  return out;
+}
+/* guide step 2: the next feature that would fail, and which way to drag it (null when all is well) */
+function guideFix() {
+  if (state.phase !== 'hands') return null;
+  const land = landing(), mid = (RULES.lo + RULES.hi) / 2;
+  for (const k of ['mouth', 'eyes', 'brows']) {
+    const b = land[k], v = state.face[k];
+    if (b ? b.bad : v < RULES.lo - EPS || v > RULES.hi + EPS) return { k, dir: (b ? (b.lo + b.hi) / 2 : v) < mid ? 1 : -1 };
+  }
+  return null;
+}
+let calmTest = false;
+const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const calm = () => calmTest || calmQ.matches;
+/* the canvas: once a frame, with real seconds. Pointer events only change state and words. */
+function drawArt(dt) {
+  if (bot) return;
+  const s = state;
+  art.render({ face: s.face, sag: { brows: chevrons(s.sag.brows), eyes: chevrons(s.sag.eyes), mouth: chevrons(s.sag.mouth) }, held: s.held,
+    sel: fine.matches && s.phase === 'hands' ? s.sel : null, land: landing(), calm: calm(),
+    phase: s.phase, turn: s.phase === 'turn' ? s.turn : s.phase === 'look' || s.phase === 'react' || s.phase === 'end' ? 1 : unturn / 0.3,
+    verdict: s.verdict, culprit: s.culprit, finger: s.finger, who: WHO(s.gift), gift: s.gift, say: sayText()[3] }, dt);
+}
+/* a bauble for each look: smile, frown, zigzag or finger */
+function pip(v) {
+  const fill = { good: '#ffc53d', glum: '#7fb2ff', manic: '#ff6a5c', caught: '#e4d4f4' }[v] || 'rgba(255,246,232,.2)';
+  const mark = { good: 'M5 14Q10.500 20 16 14M7 10h.1M14 10h.1', glum: 'M6 17Q10.500 12 15 17M7 11h.1M14 11h.1', manic: 'M5 15l2.500-3 3 4 3-4 2.500 3M7 9h.1M14 9h.1', caught: 'M10.500 17V8M7.500 13l3 4 3-4' }[v] || '';
+  return `<svg viewBox="0 0 21 22" aria-label="${v || 'still to come'}" fill="none" stroke="#2a1c24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1h5v3H8z" fill="#fff6e8"/><circle cx="10.500" cy="12.500" r="8.500" fill="${fill}"/><path d="${mark}"/></svg>`;
+}
+function render() {
+  if (bot) return;
+  const s = state;
+  const [cls, a, b, said] = sayText();
+  put('say', 'className', a ? cls : 'blank');
+  const say = $('say');
+  if (say.firstChild.textContent !== a) say.firstChild.textContent = a;
+  if (say.lastChild.textContent !== b) say.lastChild.textContent = b;
+  put('bubble', 'textContent', said);
+
+  const timing = s.phase === 'hands' && s.guide !== 1;
+  $('timer').firstChild.style.width = (timing ? clamp(1 - s.left / s.hands, 0, 1) * 100 : s.phase === 'turn' || s.phase === 'look' ? 100 : 0) + '%';
+  put('timer', 'className', s.phase === 'turn' || s.phase === 'look' || (timing && s.left <= 1.5) ? 'hot' : '');
+
+  const g = GIFTS[s.gift - 1];
+  // on a narrow phone the gift name is shortened, never the stars to beat
+  put('giftname', 'innerHTML', '<span class="gn">' + (s.guide ? 'How to play' : g.name) + '</span>' + (!s.guide && s.challenge ? '<span class="beat"> · beat ' + starText(s.challenge.stars) + '</span>' : ''));
+  put('pips', 'innerHTML', s.guide ? 'Step ' + s.guide + ' of 2' : Array.from({ length: RULES.looks }, (_, i) => pip(s.looks[i])).join(''));
+  const n = nextLocked();
+  put('nexticon', 'innerHTML', giftSVG(n || 12));
+  put('nexttext', 'textContent', !n ? 'All 12 gifts unwrapped!' : n === 2 ? 'Next: ' + GIFTS[1].name + ' · finish this round' : 'Next: ' + GIFTS[n - 1].name + ' · ' + (GIFTS[n - 1].need - s.hearts) + ' ♥ to go');
+  put('hearts', 'textContent', '♥ ' + s.hearts);
+  $('mute').querySelector('.on').style.display = s.muted ? 'none' : '';
+  $('mute').querySelector('.off').style.display = s.muted ? '' : 'none';
+  $('mute').setAttribute('aria-pressed', String(s.muted));
+  $('skip').style.display = s.guide ? 'block' : 'none';
+  $('warn').style.display = saveOk ? 'none' : 'block';
+
+  let tip, dots = '';
+  if (s.hint) tip = s.hint;
+  else if (s.guide === 1 && s.phase === 'hands') tip = fine.matches ? 'Drag the mouth UP, let go · or hold ↑' : 'Drag your mouth UP, let go';
+  else if (s.phase === 'hands') tip = fine.matches ? 'Drag your face · keys 1 2 3, ↑↓' : 'Drag your face up or down';
+  else if (s.phase === 'turn' || s.phase === 'look') tip = 'Don’t touch!';
+  else tip = '';
+  if (s.phase === 'hands' && s.maxTouches < 99) dots = 'Touches ' + '●'.repeat(Math.max(0, s.maxTouches - s.touches)) + '○'.repeat(Math.min(s.touches, s.maxTouches));
+  put('dots', 'textContent', dots);
+  put('tip', 'textContent', dots && !s.hint && s.gift > 1 && !s.guide ? '' : tip);
+  moveHand();
+}
+/* the ghost hand shows the drag in the guide */
+let handT = 0;
+function moveHand() {
+  const s = state, h = $('hand');
+  let k = null, dir = 1;
+  if (s.phase === 'hands' && !isDown()) {
+    if (s.guide === 1 && !guideReady()) { k = 'mouth'; dir = s.face.mouth > guideZone()[1] ? -1 : 1; }
+    else if (s.guide === 2 && s.pt > (s.tries ? 0.2 : 0.8)) { const f = guideFix(); if (f) { k = f.k; dir = f.dir; } }
+  }
+  if (!k) { h.style.display = 'none'; return; }
+  const r = art.bands()[k], st = $('stage').getBoundingClientRect(), u = calm() ? 0.35 : (handT % 1.3) / 1.3;
+  const slide = Math.min(1, u * 1.4) * 50;
+  h.style.display = 'block';
+  h.dataset.dir = dir > 0 ? 'up' : 'down';
+  $('chev').setAttribute('transform', dir > 0 ? '' : 'matrix(1 0 0 -1 0 27)');   // its chevrons point the way it moves
+  h.style.left = (r.left - st.left + r.width * 0.74) + 'px';
+  h.style.top = (r.top - st.top + r.height * 0.65 - (dir > 0 ? slide : 50 - slide)) + 'px';
+}
+function placeCard() {
+  const side = window.matchMedia && matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+  $('end').style.top = (side ? 0 : $('head').offsetHeight) + 'px';   // How to play, album and mute stay in reach
+  $('end').style.left = (side ? $('head').offsetWidth : 0) + 'px';
+}
+
+function showCard() {
+  if (bot) return;
+  const g = GIFTS[state.gift - 1], c = state.challenge;
+  $('end').style.display = 'flex';
+  $('endicon').innerHTML = giftSVG(state.gift);
+  $('stars').textContent = starText(state.stars);
+  $('strip').textContent = state.looks.map((v) => EMOJI[v]).join('');
+  placeCard();
+  const who = WHO_NAME[WHO(state.gift)];
+  const caughtOften = state.looks.filter((v) => v === 'caught').length > 1;
+  $('who').src = art.portrait(WHO(state.gift), state.stars >= 2 ? 'good' : state.stars ? null : caughtOften ? 'caught' : 'glum');
+  $('who').alt = who;
+  $('title').textContent = who + [' saw through you.', ' sort of believed you.', ' believed you!', ' is in tears of joy!'][state.stars];
+  let msg = state.stars === 0 ? 'Fool ' + who + ' 3 times of 5 for a star.' : '+' + state.earned + ' ♥';
+  if (c) msg = (state.stars > c.stars ? 'You beat your friend’s ' : state.stars === c.stars ? 'You matched your friend’s ' : 'Your friend still leads with ') + starText(c.stars);
+  const a = state.album[state.gift];
+  if (a && a.stars === 3) msg += (state.secret ? ' · New secret! ' : ' · ') + g.line;
+  $('msg').textContent = msg;
+  const u = $('unlock'), n = state.unlocked || nextLocked();
+  u.style.display = n ? 'flex' : 'none';
+  u.className = state.unlocked ? 'new' : '';
+  $('end').classList.remove('copying');
+  if (n) {
+    const next = GIFTS[n - 1], done = next.need ? clamp(state.hearts / next.need, 0, 1) : 0;
+    u.innerHTML = '<span class="mini">' + giftSVG(n) + '</span><span class="what"><span></span><b></b></span>';
+    const [small, big] = u.lastChild.children;
+    const fresh = state.unlocked && state.newGifts.length ? state.newGifts : [n];
+    small.textContent = !state.unlocked ? 'Next present' : fresh.length > 1 ? 'New gifts unwrapped!' : 'New gift unwrapped!';
+    big.textContent = fresh.map((i) => GIFTS[i - 1].name).join(' + ');
+    if (!state.unlocked) u.lastChild.insertAdjacentHTML('beforeend', '<span class="bar"><i style="width:' + Math.round(done * 100) + '%"></i></span>' + (next.need - state.hearts) + ' ♥ to go');
+  }
+  $('copy').textContent = 'Copy result';
+  $('copytext').style.display = 'none';
+}
+function showAlbum() {
+  if (state.guide) return;
+  state.paused = true; pointer = null; keyDir = null; state.held = null;
+  const grid = $('grid'); grid.textContent = '';
+  for (let n = 1; n <= 12; n++) {
+    const b = document.createElement('button'), a = state.album[n], open = unlockedGift(n), g = GIFTS[n - 1];
+    b.innerHTML = '<span class="mini">' + (open ? giftSVG(n) : '') + '</span><span></span><br><span></span>';
+    const [, name, , sub] = b.children;
+    name.textContent = open ? g.name : '???';
+    sub.textContent = open ? starText(a ? a.stars : 0) : n === 2 ? 'after 1 round' : g.need + ' ♥';
+    if (open && a && a.face) { const img = new Image(); img.src = art.faceImage(a.face); img.alt = 'Your face that fooled them'; b.appendChild(img); }
+    b.disabled = !open;
+    if (a && a.stars === 3) b.className = 'gold';
+    b.addEventListener('click', () => {
+      state.paused = false;
+      if (a && a.stars === 3 && $('line').textContent !== g.line) { $('line').textContent = g.line; state.paused = true; b.scrollIntoView({ block: 'nearest' }); return; }
+      startRound(n);
+    });
+    grid.appendChild(b);
+  }
+  $('line').textContent = 'Tap a gift to play it. Three stars reveals a secret.';
+  $('album').style.display = 'flex';
+}
+function closeAlbum() { $('album').style.display = 'none'; state.paused = document.hidden; last = performance.now(); }
+
+function nextGift() {
+  let n = state.unlocked;
+  if (!n) {
+    const others = []; for (let i = 1; i <= 12; i++) if (unlockedGift(i) && i !== state.gift) others.push(i);
+    n = others.length ? others[Math.floor(Math.random() * others.length)] : state.gift;
+  }
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sandboxed */ }
+  startRound(n);
+}
+function copyResult() {
+  const fallback = () => {
+    const box = $('copytext');
+    $('end').classList.add('copying');   // make room: the box repeats the row of faces
+    box.value = state.share; box.style.display = 'block'; box.focus(); box.select();
+    $('copy').textContent = 'Select & copy ↓';
+  };
+  try { navigator.clipboard.writeText(state.share).then(() => { $('copy').textContent = 'Copied ✓'; }, fallback); }
+  catch (e) { fallback(); }
+}
+function toggleMute() {
+  state.muted = !state.muted;
+  if (state.muted) hush();
+  if (master) master.gain.value = state.muted ? 0 : 1;
+  save(); render();
+}
+
+/* ---------- input ---------- */
+function bandAt(x, y) {
+  const b = art.bands();
+  let best = null, gap = 40;
+  for (const k of KEYS) {
+    const r = b[k], d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    if (d < gap) { gap = d; best = k; }
+  }
+  return best;
+}
+function grabPointer(y) {
+  const k = bandAt(pointer.x, pointer.y);
+  if (grab(k)) { pointer.on = true; pointer.base = state.face[k]; pointer.from = state.face[k]; pointer.y0 = y; }
+}
+function pointerDown(e) {
+  if (e.target.closest('button, textarea, .over') || e.button > 0) return;
+  e.preventDefault();
+  if (pointer && !e.isPrimary) return;   // a second finger
+  wake(); sync();
+  if (keyDir) return;
+  if (state.paused) return;
+  pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, base: 0, from: 0, y0: e.clientY };
+  if (state.phase === 'open') { if (state.pt > 0.3) newLook(); }
+  if (state.phase === 'hands') { state.hint = ''; grabPointer(e.clientY); }
+  else pressedNow();
+  render();
+}
+function pointerMove(e) {
+  if (!pointer || e.pointerId !== pointer.id) return;
+  if (e.pointerType === 'mouse' && e.buttons === 0) { pointerEnd(e); return; }
+  sync();
+  if (!pointer) return;
+  if (!pointer.on && state.phase === 'hands') { pointer.x = e.clientX; pointer.y = e.clientY; grabPointer(e.clientY); }
+  if (pointer.on && state.held) setHeld(pointer.base + (pointer.y0 - e.clientY));
+  render();
+}
+function pointerEnd(e) {
+  if (!pointer || e.pointerId !== pointer.id) return;
+  sync();
+  pointer = null;
+  release();
+  render();
+}
+const ARROWS = { ArrowUp: 1, ArrowDown: -1 };
+function keyDown(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'm' || e.key === 'M') { if (!e.repeat) toggleMute(); return; }
+  if (e.key === 'Escape' && $('album').style.display === 'flex') { closeAlbum(); return; }
+  if (e.key === 'Enter') {
+    if ((e.target.closest && e.target.closest('button, textarea')) || $('album').style.display === 'flex') return;
+    if (state.phase === 'end' && !e.repeat && performance.now() - endAt > 400) { e.preventDefault(); nextGift(); }
+    return;
+  }
+  const n = '123'.indexOf(e.key);
+  if (n >= 0 && e.key) { if (!keyDir) { state.sel = KEYS[n]; render(); } return; }
+  if (!ARROWS[e.key] || state.paused || state.phase === 'end') return;
+  e.preventDefault();
+  if (e.repeat || keyDir || pointer) return;
+  wake(); sync();
+  keyDir = { key: e.key, dir: ARROWS[e.key], t: 0 };
+  if (state.phase === 'open') { if (state.pt > 0.3) newLook(); }
+  if (state.phase === 'hands') {
+    state.hint = '';
+    if (grab(state.sel)) setHeld(state.face[state.sel] + keyDir.dir * RULES.tap);
+  } else pressedNow();
+  render();
+}
+function keyUp(e) {
+  if (!keyDir || e.key !== keyDir.key) return;
+  sync();
+  keyDir = null;
+  release();
+  render();
+}
+document.addEventListener('pointerdown', pointerDown);
+document.addEventListener('pointermove', pointerMove);
+document.addEventListener('pointerup', pointerEnd);
+document.addEventListener('pointercancel', pointerEnd);
+document.addEventListener('touchmove', (e) => { if (!e.target.closest('.over') && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', (e) => { if (e.target.id !== 'copytext') e.preventDefault(); });
+document.addEventListener('keydown', keyDown);
+document.addEventListener('keyup', keyUp);
+function setHidden(hidden) {
+  if (hidden) { pointer = null; keyDir = null; state.held = null; state.paused = true; hush(); }
+  else { last = performance.now(); state.paused = $('album').style.display === 'flex'; }
+  render();
+}
+document.addEventListener('visibilitychange', () => setHidden(document.hidden));
+window.addEventListener('blur', () => { if (keyDir) { keyDir = null; release(); } });
+window.addEventListener('resize', () => { if (state.phase === 'end') placeCard(); render(); });
+const click = (id, fn) => $(id).addEventListener('click', () => { wake(); fn(); $(id).blur(); });
+click('mute', toggleMute);
+click('help', startGuide);
+click('albumbtn', showAlbum);
+click('close', closeAlbum);
+click('skip', endGuide);
+click('next', () => { if (performance.now() - endAt > 400) nextGift(); });
+click('retry', () => { if (performance.now() - endAt > 400) startRound(state.gift, undefined, state.challenge); });
+click('copy', copyResult);
+
+/* ---------- clock ---------- */
+let manual = false, last = performance.now();
+function advance(t) {
+  while (t > 1e-9) {
+    const d = keyDir && keyDir.dir ? Math.min(t, 0.05) : t;   // update() already steps from event to event
+    keyStep(d); update(d);
+    unturn = Math.max(0, unturn - d); handT += d;
+    t -= d;
+  }
+}
+function sync() {
+  const now = performance.now(), t = Math.max(0, now - last) / 1000;
+  last = now;
+  if (!manual && !state.paused) advance(Math.min(0.25, t));
+}
+let drawnAt = performance.now();
+function frame() {
+  sync();
+  const now = performance.now();
+  drawArt(Math.max(0, now - drawnAt) / 1000);
+  drawnAt = now;
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- links and test hook ---------- */
+function openHash() {
+  const c = parseCode(location.hash);
+  state.challenge = c;
+  if (!state.seen) { startGuide(); return; }
+  if (c) { startRound(c.gift, c.seed, c); return; }
+  let n = 1; while (n < 12 && unlockedGift(n + 1)) n++;
+  startRound(n);
+}
+window.addEventListener('hashchange', openHash);
+
+window.__lg = {
+  rules: RULES, gifts: GIFTS,
+  clock(on) { manual = on !== false; last = performance.now(); },          // true: only tick() moves time
+  tick(ms) { advance(ms / 1000); drawArt(ms / 1000); render(); },
+  calm(on) { calmTest = on !== false; },                                  // reduced motion, for screenshots
+  bot(on) { bot = on !== false; manual = bot; if (!bot) { last = drawnAt = performance.now(); render(); } },
+  set(values) { Object.assign(state.face, values); render(); },
+  setSag(values) { Object.assign(state.sag, values); render(); },
+  setHearts(n) { state.hearts = n; save(); render(); },
+  reset() { state.hearts = 0; state.rounds = 0; state.album = {}; },
+  start(gift, seed) { startRound(gift, seed); },
+  hands() { let i = 0; while (state.phase !== 'hands' && state.phase !== 'end' && i++ < 1000) advance(0.05); render(); },
+  toHands() { if (state.phase === 'open') newLook(); render(); },
+  grab(k) { const ok = grab(k); if (ok) keyDir = { key: 'bot', dir: 0, t: 0 }; return ok; },
+  move(v) { setHeld(v); render(); },
+  release() { keyDir = null; release(); render(); },
+  guide() { startGuide(); },
+  hide(h) { setHidden(h); },
+  parse: parseCode, code, unlocked: unlockedGift, sounds: () => live.size
+};
+
+openHash();
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot) {
+    const keys = Object.keys(state).filter((k) => k !== 'paused' && k !== 'held');
+    const restore = (d) => {
+      const s = d && (d.lg || (d.data && d.data.lg));
+      if (!s) return;
+      for (const k of keys) if (s[k] !== undefined) state[k] = s[k];
+      // a fresh generator, moved on to the current look
+      rng = mulberry32(state.seed);
+      const drawn = state.phase === 'open' || state.guide ? 0 : state.look + 1;
+      for (let i = 0; i < drawn * 4; i++) rng();
+      pointer = null; keyDir = null; last = performance.now(); render();
+      if (state.phase === 'end') showCard();
+    };
+    if (hot.snapshot) hot.snapshot(() => { const o = {}; for (const k of keys) o[k] = state[k]; return { lg: o }; });
+    restore(hot.data);
+    if (typeof hot.ready === 'function') { const r = hot.ready(restore); if (r && r.then) r.then(restore, () => {}); }
+  }
+} catch (e) { /* no hot reload here */ }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
