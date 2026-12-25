@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four to a Cab</title>
+<meta name="description" content="A puzzle game about a party that will not end. Put down a snack, watch the guests shuffle, and get four of them side by side so they share a cab home. A new daily room every day.">
+<meta property="og:title" content="Four to a Cab">
+<meta property="og:description" content="A puzzle game about a party that will not end. Put down a snack, watch the guests shuffle, and get four of them side by side so they share a cab home. A new daily room every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://darshan2104.github.io/games/four-to-a-cab/">
+<meta property="og:image" content="https://darshan2104.github.io/games/four-to-a-cab/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#22344a;color:#eef6f2;font:15px/1.3 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;--board:min(calc(100vw - 12px),calc(100vh - 176px),640px);--board:min(calc(100vw - 12px),calc(100dvh - 176px),640px)}
+header,#caption,#street{width:var(--board);min-width:308px;flex:none}
+header{display:flex;flex-direction:column;gap:5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+h1{font-size:19px;font-weight:900;color:#ffc61a;white-space:nowrap;line-height:1.1;text-shadow:0 2px 0 #2b1c2e,0 3px 0 #2b1c2e}
+#mode{font-size:12px;color:#b9d0e2;white-space:nowrap}
+.ico{width:1.35em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+button{font:inherit;font-weight:800;font-size:13px;color:#2b1c2e;background:#eef6f2;border:2.5px solid #2b1c2e;border-radius:12px;box-shadow:0 3px 0 #2b1c2e;padding:0 8px;min-height:34px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1c2e}
+button:focus-visible{outline:3px solid #8fe3d0;outline-offset:1px}
+button.warn{background:#d91f3c;color:#fff}
+button.go{background:#ffc61a;font-size:17px;min-height:42px;padding:0 24px}
+#mute{width:38px;padding:0}
+.stats{justify-content:stretch}
+.stat{flex:1;font-size:12px;color:#b9d0e2;background:#17263a;border-radius:10px;padding:1px 9px;display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+.stat b{font-size:18px;color:#fff}
+#caption{height:40px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:800;line-height:1.15;background:#17263a;border:2.5px solid #2f4a66;border-radius:12px;padding:1px 8px;overflow:hidden;font-size:14px}
+#caption .ico{width:30px;height:24px}
+#caption.two{flex-direction:column;gap:2px;font-size:12px}
+#caption.two b{font-size:14px;font-weight:900}
+#parked.away text{transform:scaleX(-1);transform-box:fill-box;transform-origin:center}
+#caption.big{background:#fff;color:#2b1c2e;border-color:#e8825a;font-size:16px}
+#caption.cabbing{background:#ffc61a;color:#2b1c2e;border-color:#2b1c2e}
+#caption.bad{background:#d91f3c;color:#fff;border-color:#fff}
+#stage{position:relative;width:var(--board);height:var(--board);min-width:308px;min-height:308px;flex:none}
+#board{width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
+#board text{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+#key{display:none}
+#app #street{container-type:size;flex:1 1 0;min-height:44px;max-height:250px;position:relative;overflow:hidden;border-radius:14px;background:#17263a}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#parked{position:absolute;left:3%;bottom:11px;width:clamp(62px,26%,128px);aspect-ratio:1;margin-bottom:-4px;pointer-events:none}
+#parked svg,#fx .guest svg,.cabfx svg{width:100%;height:100%;display:block}
+#joke{position:absolute;left:calc(3% + clamp(66px,27%,134px));right:8px;bottom:30px;background:#fff;color:#2b1c2e;border:2.5px solid #2b1c2e;border-radius:14px;padding:5px 10px;font-weight:800;font-size:14px;line-height:1.2;text-align:center}
+#joke::after{content:"";position:absolute;left:-8px;bottom:8px;width:11px;height:11px;background:#fff;border-left:2.5px solid #2b1c2e;border-bottom:2.5px solid #2b1c2e;transform:rotate(45deg)}
+@container (max-height:95px){#parked,#joke{display:none}}   /* too low a strip would cut the words off */
+footer{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:6px;padding:2px 8px;font-size:12px;font-weight:700;background:rgba(14,22,36,.82);white-space:nowrap}
+footer .ico{height:1.1em}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,22,36,.78);border-radius:16px;padding:6px}
+.overlay.on{display:flex}
+.card{background:#fff;color:#2b1c2e;border:3px solid #2b1c2e;border-radius:18px;box-shadow:0 6px 0 rgba(10,20,35,.45);padding:9px 12px;width:min(100%,370px);max-height:100%;overflow:hidden;text-align:center;display:flex;flex-direction:column;gap:6px;margin-top:-3px}
+.card .btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.card h2{font-size:20px;line-height:1.15}
+.totals{line-height:1.1}
+.big-n{font-size:28px;font-weight:900}
+#msg,.bests,.card small{font-size:12px;color:#4d5d72}
+.mini{width:clamp(70px,13vh,150px);aspect-ratio:1;margin:0 auto;flex:none}
+textarea{width:100%;height:58px;font:11px/1.25 ui-monospace,monospace;border:2px solid #7d93a8;border-radius:8px;padding:4px;resize:none;-webkit-user-select:text;user-select:text;background:#eef6f2;color:#222}
+.how{display:flex;align-items:center;gap:9px;text-align:left;font-size:13px;font-weight:700;line-height:1.2}
+.how svg{flex:none;width:96px;height:auto}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}
+#fx .guest,.cabfx,.pop,.bit{position:absolute}
+#sfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cabfx{left:0;aspect-ratio:1;will-change:transform}
+.bit{width:9px;height:6px;border-radius:2px;border:1px solid #2b1c2e}
+.pop{z-index:2;font-weight:900;font-size:30px;color:#ffc61a;-webkit-text-stroke:6px #2b1c2e;paint-order:stroke fill;transform:translate(-50%,-50%);white-space:nowrap}
+.pop.huge{font-size:36px}
+.glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{opacity:.45}}
+.ripple{animation:ripple 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ripple{from{transform:scale(.9);opacity:1}to{transform:scale(1.55);opacity:0}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2.5px)}}
+.hop{animation:hop .9s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.glow,.bob,.hop,.ripple{animation:none}.ripple{opacity:0}}
+@media (max-height:600px){.how{font-size:12px}.how svg{width:80px}.card{gap:4px;padding:7px 10px}.mini{width:60px}.card h2{font-size:18px}.big-n{font-size:24px}button.go{min-height:36px}}
+@media (max-width:359px){h1{font-size:16px}header button{font-size:12px;padding:0 6px;gap:2px}#mute{width:32px;padding:0}#mode{font-size:11px}footer{font-size:11px;padding:2px 5px}}
+/* computer: the board in the middle, score and key on the left, the street on the right */
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:521px){
+  #app{display:grid;grid-template-columns:270px var(--board) 270px;grid-template-rows:auto auto minmax(0,1fr);gap:10px 20px;padding:12px 0;justify-content:center;align-content:center;--board:min(calc(100vh - 24px),calc(100vw - 600px),760px);height:100vh;height:100dvh}
+  header,#caption,#key,#app #street{width:auto;min-width:0}
+  header{grid-column:1;grid-row:1;gap:9px}
+  header .row:first-child{flex-wrap:wrap}
+  h1{font-size:34px}
+  #mode{font-size:14px}
+  .stat{flex-direction:column;align-items:center;gap:0;padding:4px 6px}
+  .stat b{font-size:26px}
+  #caption{grid-column:1;grid-row:2;height:58px;font-size:16px}
+  #caption.big{font-size:18px}
+  #key{grid-column:1;grid-row:3;display:flex;flex-direction:column;justify-content:space-evenly;background:#c3d9cc;color:#2b1c2e;border-radius:14px;padding:6px 12px;min-height:0;overflow:hidden}
+  #key .how{font-size:15px;min-height:0;flex:0 1 62px}
+  #key .how svg{width:104px;height:100%;max-height:54px}
+  #stage{grid-column:2;grid-row:1/4;align-self:center}
+  #app #street{grid-column:3;grid-row:1/4;align-self:center;height:var(--board);max-height:none}
+  #parked{left:14%;bottom:42px;width:74%}
+  #joke{left:14px;right:14px;bottom:calc(42px + 180px);font-size:19px;padding:12px}
+  #joke::after{left:44%;bottom:-8px;transform:rotate(-45deg)}
+  footer{flex-direction:column;align-items:center;gap:0;font-size:14px;padding:5px}
+}
+/* a phone on its side: everything else in a column, the board full height beside it */
+@media (min-aspect-ratio:5/4) and (max-height:520px){
+  #app{display:grid;grid-template-columns:minmax(0,340px) var(--board);grid-template-rows:auto auto minmax(0,1fr);gap:6px 14px;padding:6px;justify-content:center;align-content:center;--board:min(calc(100vh - 12px),55vw);--board:min(calc(100dvh - 12px),55vw)}
+  header,#caption,#app #street{width:auto;min-width:0}
+  header{grid-column:1;grid-row:1}
+  header .row:first-child{flex-wrap:wrap}
+  #caption{grid-column:1;grid-row:2}
+  #stage{grid-column:2;grid-row:1/4;align-self:center;min-width:0;min-height:0}
+  #app #street{grid-column:1;grid-row:3;align-self:stretch;max-height:none;min-height:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="row">
+      <div><h1>Four to a Cab</h1><div id="mode"></div></div>
+      <div class="row">
+        <button id="howbtn">How to play</button>
+        <button id="mute" aria-label="Sound"></button>
+        <button id="again">Again</button>
+      </div>
+    </div>
+    <div class="row stats">
+      <div class="stat">Turn <b id="turn">0</b></div>
+      <div class="stat">Home <span><b id="score">0</b> pts</span></div>
+      <div class="stat" id="best"></div>
+    </div>
+  </header>
+  <div id="caption" role="status" aria-live="polite"></div>
+  <div id="stage">
+    <svg id="board" viewBox="-22 -22 644 644" role="application" aria-label="Living room"></svg>
+    <div id="fx"></div>
+    <div id="end" class="overlay"></div>
+    <div id="help" class="overlay"></div>
+  </div>
+  <div id="key"></div>
+  <div id="street">
+    <svg id="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div id="joke"></div>
+    <div id="parked"></div>
+    <footer><span id="legend"></span><span id="nexthint"></span></footer>
+    <div id="sfx"></div>
+  </div>
+</div>
+<script>
+'use strict';
+const SHARE_URL = 'https://darshan2104.github.io/games/four-to-a-cab/';
+
+/* ================= rules: pure, shared by game, preview and bots ================= */
+const CFG = { base: 3.5, ease: 40, easeFrom: 1.5, rampStart: 80, div: 60, f4Turn: 80, coatAt: 10, shyAt: 22, sleepAt: 35, coatP: .12, shyP: .22, sleepP: .28 };
+const N = 6, T = 36;
+const FREE = 0, PLAIN = 1, COAT = 2, SHY = 3, SLEEP = 4, FURN = 5;
+const TYPE = ['', 'plain', 'coat', 'shy', 'sleeper'];
+const SEATS = [0, 1, 2, 1, 1, 0];
+const COL = i => i % N, ROW = i => (i / N) | 0, AT = (c, r) => r * N + c;
+const d2 = (a, b) => (COL(a) - COL(b)) ** 2 + (ROW(a) - ROW(b)) ** 2;
+const ALL = Array.from({ length: T }, (_, i) => i);
+const SIDE = ALL.map(i => ALL.filter(j => d2(i, j) === 1));
+const AROUND = ALL.map(i => ALL.filter(j => d2(i, j) === 1 || d2(i, j) === 2));   // reading order
+const REACH = ALL.map(s => ALL.filter(i => i !== s && Math.abs(COL(i) - COL(s)) <= 2 && Math.abs(ROW(i) - ROW(s)) <= 2)
+  .sort((a, b) => Math.max(Math.abs(COL(a) - COL(s)), Math.abs(ROW(a) - ROW(s))) - Math.max(Math.abs(COL(b) - COL(s)), Math.abs(ROW(b) - ROW(s))) || d2(a, s) - d2(b, s) || a - b));
+
+function fnv(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+/* mulberry32 with its whole state in box.r, so a run can be saved */
+function rand(box) {
+  let t = box.r = (box.r + 0x6D2B79F5) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const pick = (box, list) => list[Math.floor(rand(box) * list.length)];
+
+/* no open tile may have every side neighbour blocked by furniture */
+function furnitureOk(cells, tile) {
+  if (cells[tile] !== FREE) return false;
+  const was = cells[tile]; cells[tile] = FURN;
+  let ok = true;
+  for (let i = 0; i < T && ok; i++) if (cells[i] !== FURN && SIDE[i].every(j => cells[j] === FURN)) ok = false;
+  cells[tile] = was;
+  return ok;
+}
+
+const START = [[1, 2], [2, 2], [3, 2], [5, 2]].map(p => AT(...p));
+const KEEP_CLEAR = START.concat([[2, 3], [3, 3], [4, 3]].map(p => AT(...p)));
+
+function newGame(seed) {
+  const floor = { r: fnv(seed + '-floor') | 0 };
+  const cells = new Array(T).fill(FREE), ids = new Array(T).fill(0);
+  const spots = [];
+  for (let k = 0; k < 4; k++) {
+    const open = ALL.filter(i => !KEEP_CLEAR.includes(i) && !spots.includes(i) && furnitureOk(cells, i));
+    const t = pick(floor, open);
+    spots.push(t); cells[t] = FURN;
+  }
+  cells[spots[3]] = FREE;
+  let nextId = 1;
+  for (const t of START) { cells[t] = PLAIN; ids[t] = nextId++; }
+  const s = {
+    seed, turn: 0, score: 0, cells, ids, nextId, f4: spots[3], has4: false, over: null,
+    spots: ALL.filter(i => !spots.slice(0, 3).includes(i)),     // 33 tiles arrivals may name
+    rng: fnv(seed + '-guests') | 0, acc: 0, next: []
+  };
+  drawNext(s, 1);
+  return s;
+}
+
+function arrivalCount(s, turn) {
+  if (turn <= 3) return 2;
+  // the party starts gentle and fills up over the first `ease` turns
+  const eased = turn < CFG.ease ? CFG.easeFrom + (CFG.base - CFG.easeFrom) * (turn - 3) / (CFG.ease - 3) : CFG.base;
+  s.acc += eased + Math.max(0, turn - CFG.rampStart) / CFG.div;
+  const n = Math.floor(s.acc); s.acc -= n;
+  return n;
+}
+
+function drawNext(s, turn) {
+  const n = arrivalCount(s, turn), box = { r: s.rng }, next = [];
+  for (let i = 0; i < n; i++) {
+    const at = pick(box, s.spots), u = rand(box);
+    let ty = PLAIN;
+    if (u < CFG.coatP) { if (turn >= CFG.coatAt) ty = COAT; }
+    else if (u < CFG.shyP) { if (turn >= CFG.shyAt) ty = SHY; }
+    else if (u < CFG.sleepP) { if (turn >= CFG.sleepAt) ty = SLEEP; }
+    if (i === 0) {
+      if (turn === CFG.coatAt) ty = COAT;
+      if (turn === CFG.shyAt) ty = SHY;
+      if (turn === CFG.sleepAt) ty = SLEEP;
+    }
+    next.push({ at, ty });
+  }
+  s.rng = box.r; s.next = next;
+}
+
+/* side-sharing groups of guests */
+function groupsOf(cells) {
+  const seen = new Array(T).fill(false), out = [];
+  for (let i = 0; i < T; i++) {
+    if (seen[i] || cells[i] === FREE || cells[i] === FURN) continue;
+    const tiles = [i]; seen[i] = true; let seats = 0;
+    for (let k = 0; k < tiles.length; k++) {
+      const t = tiles[k]; seats += SEATS[cells[t]];
+      for (const j of SIDE[t]) if (!seen[j] && cells[j] !== FREE && cells[j] !== FURN) { seen[j] = true; tiles.push(j); }
+    }
+    out.push({ tiles, seats });
+  }
+  return out;
+}
+
+function cab(s, ev) {
+  for (const g of groupsOf(s.cells)) {
+    if (g.seats !== 4) continue;
+    ev.cabs++; ev.gone += g.tiles.length;
+    if (ev.list) ev.list.push({ tiles: g.tiles.slice(), ids: g.tiles.map(t => s.ids[t]), types: g.tiles.map(t => s.cells[t]), phase: ev.phase });
+    for (const t of g.tiles) { s.cells[t] = FREE; s.ids[t] = 0; }
+  }
+}
+
+const nearestTile = (tile, ok) => {
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < T; i++) if (ok(i)) { const d = d2(i, tile); if (d < bd) { bd = d; best = i; } }
+  return best;
+};
+
+/* One whole turn. Never changes `from`. Returns { s: the new game, ev: what happened }.
+   opts.lite: skip the event lists (bots). opts.noArrivals: steps and cabs only. */
+function playTurn(from, snack, opts = {}) {
+  if (from.over || !(snack >= 0 && snack < T) || from.cells[snack] !== FREE) return null;
+  const s = { ...from, cells: from.cells.slice(), ids: from.ids.slice(), turn: from.turn + 1 };
+  const cells = s.cells, ids = s.ids, lite = !!opts.lite;
+  const ev = { snack, steps: lite ? null : [], list: lite ? null : [], arrivals: lite ? null : [], furniture: -1, lost: null, cabs: 0, gone: 0, gain: 0, phase: 1 };
+
+  const movers = [];
+  for (const t of REACH[snack]) if (cells[t] >= PLAIN && cells[t] <= SHY) movers.push(t);
+  for (const t of movers) {
+    const ty = cells[t], shy = ty === SHY;
+    let best = -1, bd = d2(t, snack);
+    for (const j of AROUND[t]) {
+      if (cells[j] !== FREE) continue;
+      const d = d2(j, snack);
+      if (shy ? d > bd : d < bd) { bd = d; best = j; }
+    }
+    if (best < 0) continue;
+    if (!lite) ev.steps.push({ id: ids[t], ty, from: t, to: best });
+    cells[best] = ty; ids[best] = ids[t]; cells[t] = FREE; ids[t] = 0;
+  }
+
+  cab(s, ev);
+
+  if (!opts.noArrivals) {
+    ev.phase = 2;
+    for (const a of from.next) {
+      let at = cells[a.at] === FREE ? a.at : nearestTile(a.at, i => cells[i] === FREE);
+      if (at < 0) { cab(s, ev); at = cells[a.at] === FREE ? a.at : nearestTile(a.at, i => cells[i] === FREE); }
+      if (at < 0) { ev.lost = 'door'; break; }
+      const id = s.nextId++;
+      cells[at] = a.ty; ids[at] = id;
+      if (!lite) ev.arrivals.push({ id, ty: a.ty, foot: a.at, at });
+    }
+    cab(s, ev);
+    if (s.turn >= CFG.f4Turn && !s.has4) {
+      const at = furnitureOk(cells, s.f4) ? s.f4 : nearestTile(s.f4, i => furnitureOk(cells, i));
+      if (at >= 0) { cells[at] = FURN; s.has4 = true; ev.furniture = at; }
+    }
+    if (!ev.lost && !cells.includes(FREE)) ev.lost = 'full';
+    if (!ev.lost) drawNext(s, s.turn + 1); else s.next = [];
+  }
+  ev.gain = ev.gone * ev.cabs;
+  s.score += ev.gain;
+  s.over = ev.lost;
+  return { s, ev };
+}
+
+/* ================= bots ================= */
+function evalState(s) {
+  if (s.over) return -Infinity;
+  let e = 0;
+  for (let i = 0; i < T; i++) if (s.cells[i] === FREE) e += 10;
+  for (const g of groupsOf(s.cells)) {
+    if (g.seats === 3) e += 3; else if (g.seats === 2) e += 1;
+    else if (g.seats >= 5) e -= 4 * g.tiles.length;
+  }
+  return e;
+}
+const freeTiles = s => ALL.filter(i => s.cells[i] === FREE);
+const BOTS = {
+  random: (s, box) => pick(box, freeTiles(s)),
+  'same-tile': s => nearestTile(AT(2, 2), i => s.cells[i] === FREE),
+  'take-any': (s, box) => {
+    const free = freeTiles(s);
+    for (const t of free) if (playTurn(s, t, { lite: true }).ev.cabs) return t;
+    return pick(box, free);
+  },
+  '1-turn': s => {
+    let best = -1, be = -Infinity;
+    for (const t of freeTiles(s)) { const e = evalState(playTurn(s, t, { lite: true }).s); if (best < 0 || e > be) { be = e; best = t; } }
+    return best;
+  },
+  '2-turn': s => {
+    const first = freeTiles(s).map(t => { const r = playTurn(s, t, { lite: true }); return { t, s: r.s, e: evalState(r.s) }; })
+      .sort((a, b) => b.e - a.e || a.t - b.t).slice(0, 8);
+    let best = first[0].t, be = -Infinity;
+    for (const f of first) {
+      if (f.s.over) continue;
+      let top = -Infinity;
+      for (const t of freeTiles(f.s)) { const e = evalState(playTurn(f.s, t, { lite: true, noArrivals: true }).s); if (e > top) top = e; }
+      if (top > be) { be = top; best = f.t; }
+    }
+    return best;
+  }
+};
+
+function botGame(name, seed) {
+  return { name, s: newGame(seed), box: { r: fnv(seed + '-bot') | 0 }, big: [], known: 0, cleared: 0 };
+}
+/* plays up to `steps` turns; true when the game has ended */
+function botStep(g, steps) {
+  for (let k = 0; k < steps; k++) {
+    if (g.s.over || g.s.turn >= 600) break;
+    g.s = playTurn(g.s, BOTS[g.name](g.s, g.box), { lite: true }).s;
+    trackBig(g);
+  }
+  return !!g.s.over || g.s.turn >= 600;
+}
+/* stuck check: how many 5+ groups are broken up within 10 turns */
+function trackBig(g) {
+  const big = groupsOf(g.s.cells).filter(x => x.tiles.length >= 5).map(x => x.tiles.map(t => g.s.ids[t]));
+  g.big = g.big.filter(b => {
+    if (!big.some(now => now.some(id => b.ids.includes(id)))) { g.cleared++; return false; }
+    return g.s.turn - b.turn < 10;
+  });
+  const fresh = big.filter(now => !now.some(id => g.wasBig && g.wasBig.has(id)));
+  for (const ids of fresh) { g.big.push({ ids, turn: g.s.turn }); g.known++; }
+  g.wasBig = new Set(big.flat());
+}
+function runBot(name, seed) {
+  const g = botGame(name, seed);
+  botStep(g, 600);
+  return { turns: g.s.turn, score: g.s.score, big: g.known, cleared: g.cleared };
+}
+/* many seeds in short slices so the page never hangs */
+function runBots(name, from, to, done) {
+  const out = [];
+  let i = from, g = null;
+  const slice = () => {
+    const end = performance.now() + 40;
+    while (i <= to && performance.now() < end) {
+      if (!g) g = botGame(name, 'bot-' + i);
+      if (botStep(g, 5)) { out.push({ turns: g.s.turn, score: g.s.score, big: g.known, cleared: g.cleared }); g = null; i++; }
+    }
+    if (i <= to) setTimeout(slice, 0); else if (done) done(out);
+  };
+  slice();
+  return out;
+}
+
+/* ================= pictures ================= */
+const INK = '#2b1c2e';
+/* sticker-cut party guests on mint lino at 1 a.m. The only yellow in the room is the way home. */
+const THEME = {
+  colors: {
+    ink: INK, night: '#22344a', nightDeep: '#17263a', nightText: '#eef6f2',
+    wall: '#2f4a66', wallStripe: '#345270', wallTrim: '#e8825a',
+    cab: '#ffc61a', danger: '#d91f3c', shy: '#b8246a', glow: '#fff3a6'
+  },
+  floor: { a: '#c3d9cc', b: '#b4cec0', gap: '#a3c0b1', radius: 8 }
+};
+
+const ART = (() => {
+  const S = (w = 3.2) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+  const P = (d, fill, w) => `<path d="${d}" fill="${fill}" ${S(w)}/>`;
+  const L = (d, w = 3.2, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const C = (x, y, r, fill, w) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${w === 0 ? '' : S(w)}/>`;
+  const E = (x, y, rx, ry, fill, w) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${w === 0 ? '' : S(w)}/>`;
+  const R = (x, y, w, h, r, fill, sw) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${sw === 0 ? '' : S(sw)}/>`;
+  const shadow = (rx = 27, y = 92) => `<ellipse cx="50" cy="${y}" rx="${rx}" ry="5.5" fill="#1d3b3a" opacity=".22"/>`;
+
+  // one person per variant: skin, hair, clothes, clothes accent, legs
+  const V = [
+    { skin: '#f6c49c', hair: '#7a3e22', top: '#ee4f35', acc: '#ffffff', leg: '#2f4d8f' },
+    { skin: '#8d5535', hair: '#2b1c2e', top: '#2577d8', acc: '#9fe3ff', leg: '#3a2b44' },
+    { skin: '#ffd5b8', hair: '#d9452f', top: '#e8488c', acc: '#ffd0e4', leg: '#ffd5b8' },
+    { skin: '#c98a5e', hair: '#3b2a25', top: '#1f9a62', acc: '#e23b3b', leg: '#4a4f63' },
+    { skin: '#f2b58a', hair: '#1f7d86', top: '#fb8a1e', acc: '#2d63b8', leg: '#2d63b8' },
+    { skin: '#a86b45', hair: '#f4f0ea', top: '#8456c9', acc: '#5de0c0', leg: '#2b1c2e' }
+  ];
+
+  const face = (x, y, mood, o = {}) => {
+    const dx = 7.5, lx = o.look || 0;
+    let s = '';
+    if (mood === 'happy') s += L(`M${x - dx - 4} ${y + 1}q4 -6 8 0M${x + dx - 4} ${y + 1}q4 -6 8 0`, 3.2);
+    else if (mood === 'closed') s += L(`M${x - dx - 4} ${y}q4 4 8 0M${x + dx - 4} ${y}q4 4 8 0`, 3);
+    else s += C(x - dx + lx, y, 3.4, INK, 0) + C(x + dx + lx, y, 3.4, INK, 0) + C(x - dx + lx + 1.2, y - 1.2, 1.1, '#fff', 0) + C(x + dx + lx + 1.2, y - 1.2, 1.1, '#fff', 0);
+    if (o.noMouth) return s;
+    if (mood === 'happy') s += P(`M${x - 7} ${y + 7}h14q-1 9 -7 9t-7 -9z`, '#8c1f3a', 2.4);
+    else if (mood === 'closed') s += E(x + 1, y + 10, 3, 3.6, '#8c1f3a', 2);
+    else s += L(`M${x - 5} ${y + 9}q5 4.5 10 0`, 2.8);
+    return s;
+  };
+  const cheeks = (x, y, rx = 4.2, ry = 2.8, op = .55) =>
+    `<g opacity="${op}">${E(x - 13, y + 6, rx, ry, '#ff5c7f', 0)}${E(x + 13, y + 6, rx, ry, '#ff5c7f', 0)}</g>`;
+
+  const legs = (v, pose, lx = 42, rx = 58) => {
+    const col = v.leg;
+    const leg = (x1, x2, y2) => L(`M${x1} 74L${x2} ${y2}`, 10.5) + L(`M${x1} 74L${x2} ${y2}`, 5.5, col) + E(x2 + (x2 > 50 ? 2 : -2), y2 + 3, 7.5, 4.6, INK, 0);
+    if (pose === 'walk') return leg(lx, lx - 14, 85) + leg(rx, rx + 12, 80);
+    if (pose === 'happy') return leg(lx, lx - 6, 87) + leg(rx, rx + 6, 87);
+    return leg(lx, lx, 87) + leg(rx, rx, 87);
+  };
+  const arms = (col, skin, pose, lx, rx, y = 61) => {
+    const arm = (x1, y1, x2, y2) => L(`M${x1} ${y1}L${x2} ${y2}`, 12) + L(`M${x1} ${y1}L${x2} ${y2}`, 7, col) + C(x2, y2, 5, skin, 2.6);
+    if (pose === 'happy') return arm(lx, y, lx - 14, y - 26) + arm(rx, y, rx + 14, y - 26);
+    if (pose === 'walk') return arm(lx, y, lx - 13, y + 3) + arm(rx, y, rx + 9, y + 15);
+    return arm(lx, y, lx - 8, y + 15) + arm(rx, y, rx + 8, y + 15);
+  };
+  const speed = () => L('M3 52h11M2 63h9M5 74h10', 3, '#ffffff');
+
+  /* plain guests: six heads you can tell apart in silhouette */
+  function plain(i, pose) {
+    const v = V[i], mood = pose === 'happy' ? 'happy' : 'open';
+    const head = () => C(50, 38, 20, v.skin);
+    let back = '', body = '', top = '';
+    const shirt = 'M32 60q2-8 12-9h12q10 1 12 9l2 18q-18 7-36 0z';
+    if (i === 0) {          // party cone
+      body = P(shirt, v.top) + L('M34 66q16 5 32 0', 4, v.acc);
+      top = L('M31 35q3-13 19-15q16 2 19 15', 6, v.hair) +
+        P('M35 23L57 -1L67 27q-15-8-32-4z', '#2bb7a9') + L('M46 12q7 0 14 5', 4, '#fff') + C(57, 5, 5.5, '#ff5c7f', 2.4);
+    } else if (i === 1) {   // big round puff
+      back = C(50, 32, 29, v.hair) + C(26, 30, 11, v.hair) + C(74, 30, 11, v.hair) + C(36, 13, 12, v.hair) + C(62, 12, 12, v.hair) + C(50, 30, 27, v.hair, 0);
+      body = P(shirt, v.top) + L('M50 53v26', 3, v.acc);
+      top = P('M30 33q6-13 20-13t20 13q-10-5-20-5t-20 5z', v.hair, 0) + C(30, 48, 3.2, '#ffd23f', 1.8) + C(70, 48, 3.2, '#ffd23f', 1.8);
+    } else if (i === 2) {   // beehive and flared dress
+      back = E(50, 17, 17, 19, v.hair) + E(50, 33, 24, 19, v.hair) + L('M39 13q11-8 22 0M37 22q13-7 26 0', 2.4, '#ff9b7a');
+      body = P('M42 52h16l18 28q-26 10-52 0z', v.top) + C(43, 70, 3, v.acc, 0) + C(57, 75, 3, v.acc, 0) + C(62, 66, 3, v.acc, 0);
+      top = P('M30 36q2-17 20-17t20 17q-12-3-22-11q-6 9-18 11z', v.hair) + C(67, 17, 6, '#2bb7a9', 2.4);
+    } else if (i === 3) {   // bald, huge moustache, bow tie
+      body = P('M26 62q3-11 16-11h16q13 0 16 11l1 17q-25 6-50 0z', v.top);
+      top = P('M30 40q-8-4-6 8q3 5 8 1zM70 40q8-4 6 8q-3 5-8 1z', v.hair, 2.6) + E(43, 24, 6, 3, '#fff', 0) +
+        P('M50 44q-7-4-13 1q-5 4-10-1q1 12 12 10q7-1 11-5q4 4 11 5q11 2 12-10q-5 5-10 1q-6-5-13-1z', v.hair, 2.4) +
+        P('M39 58l11 5l11-5v12l-11-5l-11 5z', v.acc, 2.6);
+    } else if (i === 4) {   // two sideways bunches
+      back = L('M32 30L18 27M68 30L82 27', 8, v.hair) + C(15, 29, 12, v.hair) + C(85, 29, 12, v.hair);
+      body = P(shirt, '#ffffff') + P('M36 79V62h28v17q-14 5-28 0z', v.acc) + L('M37 63l-3-10M63 63l3-10', 4, v.acc) + P(shirt, 'none') + C(50, 68, 4, v.top, 2);
+      top = P('M29 40q-3-23 21-23t21 23q-8-12-21-13q-13 1-21 13z', v.hair) + C(29, 28, 4.5, v.top, 2) + C(71, 28, 4.5, v.top, 2);
+    } else {                // tall flat-top and star shades
+      back = P('M30 34L27 4q22-8 46 0l-3 30z', v.hair) + L('M36 8v14M46 6v13M57 6v13M66 8v13', 2, '#c9c2d4');
+      body = P(shirt, v.top) + P('M50 57l3 6l7 1l-5 5l1 7l-6-3l-6 3l1-7l-5-5l7-1z', v.acc, 2);
+    }
+    let f = face(50, 39, mood);
+    if (i === 3) f = face(50, 36, mood, { noMouth: pose !== 'happy' });
+    if (i === 5) f = P('M31 33h17l-2 11q-6 4-12 0zM52 33h17l-3 11q-6 4-12 0z', INK, 2) + L('M47 35h6', 3) + L('M36 36l4 5M57 36l4 5', 2.4, '#5de0c0') +
+      (mood === 'happy' ? P('M43 47h14q-1 9 -7 9t-7 -9z', '#8c1f3a', 2.4) : L('M45 50q6 4 12-2', 2.8));
+    // moustache sits over the mouth
+    const overHead = i === 3 ? head() + f + top : head() + top + f + cheeks(50, 39);
+    const inner = legs(v, pose) + arms(i === 4 ? '#ffffff' : v.top, v.skin, pose, 36, 64) + body + back + overHead;
+    const tilt = pose === 'walk' ? 'rotate(7 50 80)' : '';
+    // shrunk towards the feet so tall hats and hair stay inside the tile
+    return svg(shadow() + (pose === 'walk' ? speed() : '') + `<g transform="translate(5 8.7) scale(.9)"><g transform="${tilt}">${inner}</g></g>`);
+  }
+
+  /* big coat: fills the tile side to side, wears a 2 */
+  function coat(i, pose) {
+    const v = V[i], mood = pose === 'happy' ? 'happy' : 'open';
+    const col = ['#2577d8', '#e8482f', '#1f9a62', '#8456c9', '#e8488c', '#f57c12'][i];
+    const dk = ['#165aa8', '#b8301d', '#137048', '#62399f', '#b92c69', '#c25a00'][i];
+    const arm = d => L(d, 20) + L(d, 14, col);
+    let a;
+    if (pose === 'happy') a = arm('M20 62L10 38') + arm('M80 62L90 38') + C(10, 33, 6.5, v.skin) + C(90, 33, 6.5, v.skin);
+    else if (pose === 'walk') a = arm('M22 60L8 68') + arm('M78 60L90 76');
+    else a = '';
+    const feet = pose === 'walk' ? E(24, 91, 11, 6, INK, 0) + E(73, 87, 11, 6, INK, 0) : E(34, 91, 11, 6, INK, 0) + E(66, 91, 11, 6, INK, 0);
+    const bodyP = P('M27 46Q50 37 73 46Q92 50 92 64Q97 70 91 76Q93 90 77 90Q50 95 23 90Q7 90 9 76Q3 70 8 64Q8 50 27 46Z', col, 3.6) +
+      L('M10 70q40 9 80 0M13 82q37 8 74 0', 2.8, dk) +
+      L('M24 54q-6 10-2 30M76 54q6 10 2 30', 2.8, dk);
+    // two big turned-up lapels: a padded coat, not a ruff
+    const collar = P('M50 61L31 41Q18 45 23 55Q35 66 50 61Z', dk, 3) + P('M50 61L69 41Q82 45 77 55Q65 66 50 61Z', dk, 3) +
+      L('M29 49l13 9M71 49l-13 9', 2.4, '#fff');
+    const badge = C(50, 75, 14.5, '#fff', 3.4) + L('M43.5 71q1-6 7-6q6 0 6 5q0 3-4 7l-8 8h13', 5);
+    const head = C(50, 32, 18.5, v.skin);
+    let hat = '';
+    if (i === 0) hat = P('M31 27q0-22 19-22t19 22z', '#ff5c7f') + R(29, 22, 42, 9, 4, '#fff', 2.8) + C(50, 5, 7, '#fff', 2.8);
+    if (i === 1) hat = L('M29 34q0-27 21-27t21 27', 5) + C(29, 35, 8.5, '#2bb7a9') + C(71, 35, 8.5, '#2bb7a9') + P('M33 20q17-14 34 0q-17-4-34 0z', v.hair, 2.4);
+    if (i === 2) hat = P('M29 26q2-20 21-20t21 20l4 20q-8 4-11-4l-2-13H38l-2 13q-3 8-11 4z', '#a9713f') + R(33, 17, 34, 11, 4, '#f3e2c4', 2.6);
+    if (i === 3) hat = P('M32 24q4-16 18-16t18 16z', '#2b1c2e') + P('M27 24h46q4 6-4 7H31q-8-1-4-7z', '#2b1c2e') + L('M34 20h32', 3.4, '#e23b3b');
+    if (i === 4) hat = L('M30 42q-5-34 20-34t20 34', 12) + L('M30 42q-5-34 20-34t20 34', 7, '#fff');
+    if (i === 5) hat = C(33, 19, 9, v.hair) + C(45, 11, 10, v.hair) + C(59, 12, 10, v.hair) + C(68, 21, 9, v.hair) + L('M34 21q16-10 32 0', 6, v.hair);
+    const inner = feet + a + bodyP + head + hat + face(50, 32, mood) + cheeks(50, 30, 3.8, 2.6) + collar + badge;
+    const tilt = pose === 'walk' ? 'rotate(6 50 85)' : '';
+    return svg(shadow(40, 93) + (pose === 'walk' ? speed() : '') + `<g transform="${tilt}">${inner}</g>`);
+  }
+
+  /* shy: small, narrow bell, leaning away, collar pulled up, blushing hard */
+  function shy(i, pose) {
+    const v = V[i], mood = pose === 'happy' ? 'happy' : 'open';
+    const col = ['#f0795f', '#4f97e0', '#ee77a9', '#45ab7b', '#f79a3c', '#9d78d6'][i];
+    const feet = pose === 'walk' ? E(36, 91, 7, 4.5, INK, 0) + E(68, 87, 7, 4.5, INK, 0) : E(46, 91, 7, 4.5, INK, 0) + E(60, 91, 7, 4.5, INK, 0);
+    const head = C(52, 42, 18, v.skin);
+    let back = '', hair = '';
+    if (i === 0) hair = P('M33 45q-4-24 19-24q22 0 19 22q-6-9-10-13q-9 15-28 15z', v.hair);
+    if (i === 1) { back = P('M31 56q-9-36 21-36t21 36q-8 4-12-4H43q-4 8-12 4z', v.hair); hair = P('M34 37q4-15 18-15t18 15q-18-7-36 0z', v.hair); }
+    if (i === 2) hair = P('M34 37q2-15 18-15t18 15q-9-6-18-6t-18 6z', v.hair) + L('M52 23q-2-12 8-15M52 23q-6-9-13-7', 4.5, v.hair);
+    if (i === 3) hair = C(37, 29, 7.5, v.hair) + C(46, 23, 8, v.hair) + C(58, 23, 8, v.hair) + C(67, 30, 7.5, v.hair);
+    if (i === 4) hair = P('M34 40q-2-19 18-19q21 0 18 20q-10-13-22-12q-6 7-14 11z', v.hair);
+    if (i === 5) hair = P('M37 32q2-17 15-17t15 17z', '#2bb7a9') + P('M29 36q23-12 46 0q-4 4-10 2q-13-5-26 0q-6 2-10-2z', '#2bb7a9');
+    let f = face(52, 41, mood, { noMouth: true, look: pose === 'happy' ? 0 : -2.2 });
+    if (i === 4) f += `<g fill="none" stroke="${INK}" stroke-width="2.2"><circle cx="43" cy="41" r="7"/><circle cx="60" cy="41" r="7"/><path d="M50 40h3"/></g>`;
+    const bodyP = P('M40 55q12-4 24 0q12 14 10 30q-22 8-44 0q-2-16 10-30z', col);
+    const collar = P('M36 50q16 7 32 0l1 11q-17 8-34 0z', col) + L('M43 56v6M52 57v7M61 56v6', 2);
+    const hands = pose === 'happy'
+      ? L('M36 68L27 54M68 68L77 54', 10) + L('M36 68L27 54M68 68L77 54', 5.5, col) + C(26, 52, 4.6, v.skin, 2.4) + C(78, 52, 4.6, v.skin, 2.4)
+      : C(47, 71, 5.2, v.skin, 2.4) + C(57, 71, 5.2, v.skin, 2.4);
+    const blush = `<g>${E(39, 48, 6.2, 3.8, '#ff4f78', 0)}${E(65, 48, 6.2, 3.8, '#ff4f78', 0)}${L('M36 50l3-5M40 50l3-5M62 50l3-5M66 50l3-5', 1.6, '#a1123f')}</g>`;
+    const lines = L('M20 26l7 6M14 40l9 3M18 56h8', 3.2, '#b8246a');
+    const inner = feet + back + bodyP + head + hair + f + blush + collar + hands;
+    const lean = pose === 'walk' ? 16 : pose === 'happy' ? 2 : 9;
+    const drop = (x, y) => P(`M${x} ${y}q9 11 0 14q-9-3 0-14z`, '#8fdcff', 2.2);
+    const fx = pose === 'walk' ? L('M4 46h13M2 60h11M7 74h12', 3.4, '#b8246a') + drop(20, 20) : pose === 'happy' ? '' : lines;
+    return svg(shadow(22) + fx + `<g transform="rotate(${lean} 52 92)">${inner}</g>`);
+  }
+
+  /* sleeper: flat on the floor, wider than tall, pillow, blanket, Zz */
+  function sleeper(i, pose) {
+    const v = V[i], happy = pose === 'happy';
+    const col = v.top, acc = ['#ffd0c4', '#9fe3ff', '#ffd0e4', '#bdf0d6', '#ffe0bd', '#ddccff'][i];
+    const zz = (x, y, s) => { const d = `M${x} ${y}h${s}l${-s} ${s}h${s}`; return L(d, 7.5) + L(d, 3.6, '#fff'); };
+    const pillow = P('M4 49q14-7 31 0q6 16 0 33q-16 7-31 0q-6-17 0-33z', '#fff');
+    const feet = E(91, 62, 6, 8, v.skin, 2.8) + E(91, 76, 6, 8, v.skin, 2.8);
+    const blanket = P('M35 58q12-12 30-8q18-4 24 8q6 14 0 24q-25 9-54 1z', col) + L('M55 52q-5 17 0 33M72 52q-5 16 0 33', 5.5, acc) + P('M34 57q10 2 8 14t-7 13q-6-13-1-27z', '#fff', 2.8);
+    const head = C(25, 63, 18, v.skin);
+    let hair = '';
+    if (i === 0) hair = P('M7 62q0-20 19-20q14 1 17 12q-12-3-20-1q-9 2-16 9z', v.hair);
+    if (i === 1) hair = C(12, 54, 9, v.hair) + C(20, 46, 10, v.hair) + C(32, 46, 9, v.hair) + C(10, 66, 8, v.hair) + L('M14 56q8-10 24-7', 7, v.hair);
+    if (i === 2) hair = C(10, 45, 9, v.hair) + P('M7 66q-3-23 19-22q14 1 17 13q-14-1-22-7q-2 11-14 16z', v.hair);
+    if (i === 3) hair = P('M8 60q-4 3-1 10M41 56q6 2 3 10', v.hair, 3) + P('M14 72q6-7 12-1q6-6 12 1q-6 8-12 2q-6 6-12-2z', v.hair, 2);
+    if (i === 4) hair = C(9, 48, 8, v.hair) + C(40, 46, 8, v.hair) + P('M7 61q1-18 18-18t18 14q-18-10-36 4z', v.hair);
+    if (i === 5) hair = P('M9 55q2-17 18-13q13 2 15 12z', '#2bb7a9') + P('M11 48q-12 0-6 16q4-8 12-10z', '#2bb7a9') + C(6, 66, 4.5, '#fff', 2);
+    const f = face(27, 63, happy ? 'happy' : 'closed', { noMouth: i === 3 }) + cheeks(27, 63, 3.8, 2.5);
+    const arm = happy ? L('M46 70Q58 58 50 42', 12) + L('M46 70Q58 58 50 42', 7, col) + C(49, 39, 7, v.skin, 2.8) + L('M59 33q4 4 3 10M38 32q-4 4-4 9', 3, '#fff') : E(45, 71, 7, 5.5, v.skin, 2.8);
+    const extra = happy ? zz(76, 18, 13) : pose === 'walk' ? zz(72, 26, 15) + L('M54 40q8-6 16-2', 3, '#fff') : zz(48, 27, 14) + zz(72, 8, 19);
+    return svg(`<ellipse cx="50" cy="83" rx="47" ry="8" fill="#1d3b3a" opacity=".2"/>` + pillow + feet + blanket + head + hair + f + arm + extra);
+  }
+
+  const G = { plain, coat, shy, sleeper };
+  const guest = (type = 'plain', variant = 0, pose = 'idle') => (G[type] || plain)(((variant % 6) + 6) % 6, pose);
+
+  /* furniture: no faces, boxy, darker */
+  function furniture(kind = 0) {
+    let s = '';
+    if (kind === 0) {       // big plant
+      const leaf = (x, y, r, c) => `<g transform="rotate(${r} ${x} ${y})">${P(`M${x} ${y + 20}q-20-10-15-28q5-12 15-4q10-8 15 4q5 18-15 28z`, c)}${L(`M${x} ${y - 8}v24M${x} ${y + 4}l-9-6M${x} ${y + 4}l9-6`, 2, '#8fd39a')}</g>`;
+      s = shadow(28, 93) + leaf(27, 31, -48, '#1f6b4a') + leaf(73, 31, 48, '#1f6b4a') + leaf(50, 20, 2, '#2d8a5c') +
+        P('M28 58h44l-6 34H34z', '#b9603f') + R(24, 52, 52, 11, 4, '#cf7450');
+    } else if (kind === 1) { // punch table
+      s = shadow(40, 93) + L('M22 66v25M78 66v25', 9) + L('M22 66v25M78 66v25', 4, '#7a4a30') +
+        R(7, 56, 86, 14, 6, '#9a5f3a') +
+        P('M24 34h48q-2 24-24 24t-24-24z', '#cfeef2') + P('M28 40h40q-4 15-20 15t-20-15z', '#d9365a', 0) +
+        L('M24 34h48', 4) + C(40, 41, 4, '#ffa62b', 1.8) + C(56, 44, 4, '#7fd05a', 1.8) + L('M60 40L74 12l8 3', 4) +
+        P('M74 42h14l-2 15H76z', '#fff', 2.6);
+    } else if (kind === 2) { // record player on a crate
+      s = shadow(40, 93) + R(12, 48, 76, 44, 5, '#8a5232') + L('M16 62h68M16 76h68', 2.6, '#5e3420') +
+        R(8, 20, 84, 34, 7, '#d9a05b') + E(43, 37, 27, 14, '#1d1622') + E(43, 37, 10, 5, '#e8482f', 0) + C(43, 37, 2, '#fff', 0) +
+        L('M80 27L74 40L63 43', 3.6) + C(80, 27, 4, '#fff', 2) + L('M22 33q6-7 14-8', 2, '#8d80a0');
+    } else {                // armchair
+      s = shadow(44, 93) + L('M22 84v8M78 84v8', 8) +
+        P('M19 56V24q0-16 31-16t31 16v32z', '#7d3f56') + L('M50 16v34M34 18v30M66 18v30', 2.6, '#5d2b40') +
+        R(20, 52, 60, 34, 6, '#7d3f56') + R(25, 50, 50, 20, 8, '#a4586f') +
+        R(5, 44, 22, 44, 11, '#96495f') + R(73, 44, 22, 44, 11, '#96495f') +
+        P('M36 16q14-4 28 0l-2 11q-12-4-24 0z', '#f4efe6', 2.4);
+    }
+    return svg(s);
+  }
+
+  /* cab, faces right */
+  function cab() {
+    const wheel = x => C(x, 76, 11.5, INK, 0) + C(x, 76, 5, '#c9ced8', 0);
+    let checks = '';
+    for (let i = 0; i < 12; i++) checks += `<rect x="${14 + i * 6}" y="${i % 2 ? 62 : 56}" width="6" height="6" fill="${INK}"/>`;
+    return svg(shadow(46, 88) +
+      R(37, 13, 28, 13, 4, '#fff', 2.8) + `<text x="51" y="23" font-family="Arial,sans-serif" font-size="10" font-weight="900" text-anchor="middle" fill="${INK}">TAXI</text>` +
+      P('M18 49L29 29q2-4 7-4h30q5 0 8 4l11 20z', '#ffc61a') +
+      P('M27 46l8-15h13v15zM53 46V31h14l9 15z', '#bfe9f5', 2.6) +
+      P('M5 52q1-7 10-7h68q13 1 13 13v12q0 5-5 5H9q-5 0-5-5z', '#ffc61a') + checks +
+      L('M13 56h73M13 68h73', 2) + C(92, 55, 4, '#fff', 2) + R(3, 52, 6, 9, 2, '#e8482f', 2) +
+      wheel(25) + wheel(75));
+  }
+
+  function snack(kind = 0) {
+    let s = shadow(30, 87);
+    if (kind === 0) s += P('M14 30q36-18 72 0L52 88q-2 3-4 0z', '#ffcf4d') + P('M11 31q-2-12 9-15q30-12 60 0q11 3 9 15q-39-19-78 0z', '#c9752f') +
+      C(36, 39, 7.5, '#d93a2b', 2.6) + C(62, 38, 7.5, '#d93a2b', 2.6) + C(49, 57, 7, '#d93a2b', 2.6) + L('M50 34l4 3M43 72l4 2', 3.5, '#2f8a4a');
+    else if (kind === 1) s += E(36, 40, 16, 12, '#ffd566') + E(64, 38, 16, 13, '#ffc23d') + E(50, 29, 17, 12, '#ffe08a') + E(52, 47, 20, 11, '#ffcf4d') +
+      P('M10 48h80q-5 38-40 38t-40-38z', '#2577d8') + L('M20 62q30 10 60 0', 5, '#fff');
+    else if (kind === 2) s += P('M24 56h52l-8 32H32z', '#e8488c') + L('M38 60l3 26M50 60v26M62 60l-3 26', 2.6, '#a51f5a') +
+      P('M18 56q-6-14 12-17q-2-16 20-17q22 1 20 17q18 3 12 17q-32 9-64 0z', '#fff3f7') + C(50, 17, 9, '#d91f3c') + L('M50 9q3-7 10-6', 3) +
+      L('M31 49l5-3M52 34l5 3M63 49l5-2M45 50l1 5', 3.6, '#2577d8');
+    else s += `<path fill-rule="evenodd" d="M50 14a37 37 0 1 1-.1 0zM50 40a11 11 0 1 0 .1 0z" fill="#d99448" ${S()}/>` +
+      `<path fill-rule="evenodd" d="M50 20q14-2 20 10q14 8 9 21q3 15-13 17q-10 12-22 4q-18 3-19-13q-12-12-1-23q2-18 26-16zM50 40a11 11 0 1 0 .1 0z" fill="#ff74a8" ${S(2.8)}/>` +
+      L('M34 36l5 3M58 29l3 5M68 49l-4 4M55 67l5-2M33 57l1 6', 3.6, '#fff');
+    return svg(s);
+  }
+
+  /* footprints: where and who arrives next */
+  const FOOT = '#2f5b57';
+  const shoe = (x, y, r, k = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="${FOOT}"><ellipse cx="0" cy="-6" rx="8.5" ry="12"/><ellipse cx="0" cy="12" rx="6.5" ry="6"/></g>`;
+  const RING = `<rect x="6" y="6" width="88" height="88" rx="22" fill="#fff" fill-opacity=".35" stroke="${FOOT}" stroke-width="4" stroke-dasharray="9 8"/>`;
+  const ring = () => svg(RING);
+  /* who is coming, as a round sign of radius 20 around 0,0: big shapes, readable on a phone */
+  function typeIcon(type) {
+    const disc = fill => C(0, 0, 20, fill, 3);
+    if (type === 'coat') return disc('#fff') + L('M-7-6q1-8 8-8q8 0 8 7q0 4-6 9l-10 11h17', 6);
+    if (type === 'shy') return disc('#b8246a') + L('M0-10L-10 0L0 10M11-10L1 0L11 10', 5.5, '#fff');
+    if (type === 'sleeper') return disc('#2f4a66') + L('M-12-4h13l-13 15h13', 5, '#fff') + L('M4-12h9l-9 10h9', 4, '#fff');
+    return disc('#fff') + shoe(-7, 2, -12, .62) + shoe(8, -3, 12, .62);
+  }
+  function footprints(type = 'plain', bare = false) {
+    let s = RING;
+    if (type === 'coat') s += shoe(28, 62, -10, 1.35) + shoe(68, 66, 10, 1.35);
+    else if (type === 'shy') s += shoe(37, 63, 24, .82) + shoe(62, 63, -24, .82);
+    else if (type === 'sleeper') s += shoe(27, 66, -55, .95) + shoe(58, 72, -40, .95);
+    else s += shoe(35, 56, -12, 1.15) + shoe(66, 46, 12, 1.15);
+    if (!bare && type !== 'plain') s += `<g transform="translate(73 27)">${typeIcon(type)}</g>`;
+    return svg(s);
+  }
+
+  return { guest, furniture, cab, snack, footprints, ring, typeIcon };
+})();
+
+/* preview marks in board units (one tile = 100); cells = [[col,row],...] */
+const MARKS = (() => {
+  function edges(cells, d) {
+    const has = (c, r) => cells.some(p => p[0] === c && p[1] === r), out = [];
+    for (const [c, r] of cells)
+      for (const [nx, ny] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        if (has(c + nx, r + ny)) continue;
+        const tx = ny ? 1 : 0, ty = nx ? 1 : 0;          // along the edge
+        const end = sg => !has(c + tx * sg, r + ty * sg) ? 50 - d : has(c + tx * sg + nx, r + ty * sg + ny) ? 50 + d : 50;
+        const mx = c * 100 + 50 + nx * (50 - d), my = r * 100 + 50 + ny * (50 - d), a = end(-1), b = end(1);
+        out.push([mx - tx * a, my - ty * a, mx + tx * b, my + ty * b, nx, ny]);
+      }
+    return out;
+  }
+  const straight = (cells, d) => edges(cells, d).map(e => `M${e[0]} ${e[1]}L${e[2]} ${e[3]}`).join('');
+  const zigzag = (cells, d) => edges(cells, d).map(([x1, y1, x2, y2, nx, ny]) => {
+    const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 20));
+    let s = `M${x1} ${y1}`;
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n, u = (i + 1) / n;
+      s += `L${x1 + (x2 - x1) * t + nx * 9} ${y1 + (y2 - y1) * t + ny * 9}L${x1 + (x2 - x1) * u} ${y1 + (y2 - y1) * u}`;
+    }
+    return s;
+  }).join('');
+  const line = (d, c, w, extra = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+
+  // kind: 'group' (2-3 seats), 'leave' (4), 'over' (5+)
+  function outline(cells, kind) {
+    if (kind === 'group') { const p = straight(cells, 6); return line(p, '#fff', 9) + line(p, INK, 4); }
+    // a crowd too big to think about: one quiet line, so possible fours stand out
+    if (kind === 'crowd') return `<g class="crowd calm" opacity=".7">${line(straight(cells, 4), '#7d4a63', 7)}</g>`;
+    if (kind === 'leave') { const p = straight(cells, 6); return line(p, INK, 19) + line(p, '#ffc61a', 12); }
+    const p = zigzag(cells, 10); return line(p, '#fff', 13) + line(p, '#d91f3c', 7.5);
+  }
+  // count badge on the first cell of the group; sits just above the tile so faces stay clear
+  function tag(cell, seats, kind, high) {
+    const text = kind === 'leave' ? '4/4' : kind === 'over' ? seats + '!' : String(seats);
+    const w = kind === 'leave' ? 94 : kind === 'over' || kind === 'crowd' ? 56 : 34;
+    const bg = kind === 'leave' ? '#ffc61a' : kind === 'over' ? '#d91f3c' : kind === 'crowd' ? '#e6d3dc' : '#fff';
+    const fg = kind === 'over' ? '#fff' : INK;
+    // a crowd's count sits inside its own group, in the outline's colour, below the faces
+    if (kind === 'over' || kind === 'crowd') {
+      const cx = cell[0] * 100 + 3, cy = cell[1] * 100 + (high ? 3 : 66);
+      return `<rect class="count" x="${cx}" y="${cy}" width="48" height="31" rx="17" fill="${kind === 'over' ? '#d91f3c' : '#7d4a63'}" stroke="#fff" stroke-width="3"/>` +
+        `<text x="${cx + 24}" y="${cy + 25}" text-anchor="middle" font-family='ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif' font-size="26" font-weight="900" fill="#fff">${text}</text>`;
+    }
+    const x = Math.max(-14, Math.min(614 - w, cell[0] * 100 - 2)), y = Math.max(-15, cell[1] * 100 - 13);
+    const icon = kind === 'leave' ? `<svg x="${x + 3}" y="${y - 4}" width="42" height="42" viewBox="0 0 100 100">${ART.cab().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>` : '';
+    return `<rect x="${x}" y="${y}" width="${w}" height="34" rx="17" fill="${bg}" stroke="${INK}" stroke-width="4"/>${icon}` +
+      `<text x="${x + (kind === 'leave' ? 68 : w / 2)}" y="${y + 26}" text-anchor="middle" font-family='ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif' font-size="26" font-weight="900" fill="${fg}">${text}</text>`;
+  }
+  // a short arrow over the border between the two tiles, so no face is covered; shy = dashed magenta
+  function arrow(from, to, isShy) {
+    const dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const mx = (from[0] + to[0]) * 50 + 50, my = (from[1] + to[1]) * 50 + 50 + (dy ? 0 : 20);
+    const half = len > 1 ? 29 : 24;
+    const sx = mx - ux * half, sy = my - uy * half, ex = mx + ux * (half - 17), ey = my + uy * (half - 17);
+    const head = `M${ex + ux * 19} ${ey + uy * 19}L${ex - uy * 15 - ux * 2} ${ey + ux * 15 - uy * 2}L${ex + uy * 15 - ux * 2} ${ey - ux * 15 - uy * 2}Z`;
+    const c = isShy ? '#b8246a' : INK;
+    const shaft = `M${sx} ${sy}L${ex} ${ey}`;
+    return line(shaft, '#fff', 18) + `<path d="${head}" fill="${c}" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>` +
+      line(shaft, c, 10, isShy ? 'stroke-dasharray="4 13"' : '');
+  }
+  return { outline, tag, arrow };
+})();
+
+/* little drawings for the interface (no emoji there) */
+const svgBox = (body, box = '0 0 100 100', cls = 'ico') => `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${body}</svg>`;
+const inner = s => s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+const ICONS = {
+  cab: () => svgBox(inner(ART.cab()).replace(/<text[^>]*>TAXI<\/text>/, ''), '0 8 100 82'),   // no lettering: captions stay plain text
+  feet: () => svgBox('<g fill="currentColor"><g transform="translate(32 58) rotate(-12)"><ellipse cy="-8" rx="14" ry="21"/><ellipse cy="26" rx="11" ry="10"/></g><g transform="translate(70 40) rotate(12)"><ellipse cy="-8" rx="14" ry="21"/><ellipse cy="26" rx="11" ry="10"/></g></g>'),
+  sound: on => svgBox(`<path d="M14 38h16l24-20v64L30 62H14z" fill="currentColor" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="${on ? 'M66 34q12 16 0 32M78 22q24 28 0 56' : 'M66 38l26 24M92 38L66 62'}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>`),
+  again: () => svgBox('<path d="M76 34A30 30 0 1 0 80 55" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M87 14v30H57z" fill="currentColor"/>')
+};
+
+/* ================= storage ================= */
+const store = {
+  key: 'four-to-a-cab-v1',
+  load() { try { return JSON.parse(localStorage.getItem(this.key)) || null; } catch (e) { return null; } },
+  save(o) { try { localStorage.setItem(this.key, JSON.stringify(o)); } catch (e) { /* blocked: play on without saving */ } }
+};
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const num = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+const ROOM_RE = /^[FGX]{36}$/;   // free, guest, furniture
+/* saves are never trusted: anything malformed is dropped on its own, quietly */
+const whole = v => Number.isSafeInteger(v) && v >= 0;
+const isTile = v => whole(v) && v < T;
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function cleanBests(b) {
+  const out = { all: { score: num(b && b.all && b.all.score), turns: num(b && b.all && b.all.turns) }, daily: {} };
+  for (const [d, v] of Object.entries(b && isObj(b.daily) ? b.daily : {}))
+    if (DATE_RE.test(d) && isObj(v) && whole(v.score) && whole(v.turns)) out.daily[d] = { score: v.score, turns: v.turns, room: typeof v.room === 'string' && ROOM_RE.test(v.room) ? v.room : '' };
+  return out;
+}
+function cleanTries(t) {
+  const out = {};
+  for (const [d, n] of Object.entries(isObj(t) ? t : {})) if (DATE_RE.test(d) && whole(n) && n >= 1) out[d] = n;
+  return out;
+}
+function validRun(r) {
+  if (!isObj(r) || typeof r.date !== 'string' || !DATE_RE.test(r.date) || !whole(r.n) || r.n < 1 || !isObj(r.g)) return false;
+  const g = r.g;
+  if (typeof g.seed !== 'string' || ![g.turn, g.score, g.nextId].every(whole) || !isTile(g.f4) || typeof g.has4 !== 'boolean') return false;
+  if (![null, 'door', 'full'].includes(g.over) || !Number.isInteger(g.rng) || !Number.isFinite(g.acc) || g.acc < 0 || g.acc >= 1) return false;
+  if (!Array.isArray(g.cells) || g.cells.length !== T || !Array.isArray(g.ids) || g.ids.length !== T) return false;
+  for (let i = 0; i < T; i++) {
+    const c = g.cells[i];
+    if (!whole(c) || c > FURN || !whole(g.ids[i]) || (c >= PLAIN && c <= SLEEP && g.ids[i] < 1)) return false;
+  }
+  if (!g.over && !g.cells.includes(FREE)) return false;
+  if (!Array.isArray(g.spots) || g.spots.length !== 33 || !g.spots.every(isTile) || new Set(g.spots).size !== 33) return false;
+  return Array.isArray(g.next) && g.next.every(a => isObj(a) && isTile(a.at) && whole(a.ty) && a.ty >= PLAIN && a.ty <= SLEEP);
+}
+
+/* ================= app state ================= */
+const state = window.state = {
+  run: null,            // { date, n, g }
+  bests: { all: { score: 0, turns: 0 }, daily: {} },
+  tries: {}, mute: false, seen: false,
+  input: '', mouseTile: -1, hoverTile: -1, endAt: 0,
+  news: null, anchor: null, sel: -1, hover: false, cursor: AT(3, 3), busyUntil: 0, confirmUntil: 0, help: false, caption: '', share: '', exportCode: '', panel: ''
+};
+const $ = id => document.getElementById(id);
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const shortDate = d => { const [, m, day] = d.split('-').map(Number); return day + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]; };
+const now = () => performance.now();
+const persist = () => store.save({ run: state.run, bests: state.bests, tries: state.tries, mute: state.mute, seen: state.seen });
+const guiding = () => !state.seen && state.run.g.turn === 0;   // lasts until the first snack, however often you restart
+
+function startRun() {
+  const date = today();
+  // restarting the untouched first-run guide is the same try, so the Daily is not used up
+  const same = !!state.run && state.run.date === date && guiding();
+  const n = same ? state.run.n : (state.tries[date] || 0) + 1;
+  state.tries[date] = n;
+  state.anchor = null; setNews('');
+  state.run = { date, n, g: newGame(`cab-${date}-${n}`) };
+  state.sel = -1; state.cursor = AT(3, 3); state.confirmUntil = 0; state.panel = ''; state.share = ''; state.busyUntil = 0; state.endAt = 0;
+  clearTimeout(reshowTimer);
+  clearFx();
+  bubble('Cab for four!');
+  persist();
+  render();
+  say(guiding() ? glowLine() : n === 1 ? `Today's room. Send them home!` : `Try ${n}. Send them home!`, 'big');
+}
+
+function roomString(g) { return g.cells.map(c => c === FREE ? 'F' : c === FURN ? 'X' : 'G').join(''); }
+function recordBests() {
+  const { g, date, n } = state.run, b = state.bests;
+  b.all.score = Math.max(b.all.score, g.score); b.all.turns = Math.max(b.all.turns, g.turn);
+  if (n === 1) {
+    const d = b.daily[date] || { score: 0, turns: 0, room: '' };
+    if (g.score >= d.score) { d.score = g.score; d.room = roomString(g); }
+    d.turns = Math.max(d.turns, g.turn);
+    b.daily[date] = d;
+  }
+}
+
+/* ================= messages ================= */
+function say(text, cls = '', icon = '') {
+  state.caption = text;
+  const c = $('caption'); c.textContent = text; c.className = cls;
+  const n = state.news;
+  // news of a newcomer stays above whatever else is said, for a few seconds
+  if (n && now() < n.until && n.text !== text && cls !== 'bad') {
+    const b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = n.text; s.textContent = text;
+    c.textContent = ''; c.append(b, s); c.classList.add('two');
+  } else if (icon) c.insertAdjacentHTML('afterbegin', ICONS[icon]());
+}
+const NEWS_MS = 6000;
+let newsTimer = 0;
+function setNews(text) {
+  clearTimeout(newsTimer);
+  state.news = text ? { text, until: now() + NEWS_MS } : null;
+  if (text) newsTimer = setTimeout(() => {
+    state.news = null;
+    const c = $('caption'), b = c.querySelector('b');
+    if (b) { b.remove(); c.classList.remove('two'); }
+  }, NEWS_MS);
+}
+const UNLOCK = { [COAT]: 'Big Coat coming: takes 2 seats.', [SHY]: 'Shy one coming: backs away.', [SLEEP]: 'Sleeper coming: never moves.' };
+const JOKES = [
+  'Bye! Text us when you forget to text.', 'Four coats found. Three were theirs.', 'They took a balloon. Let them have it.',
+  '"One last song," they said, all night.', 'Home, sweet somebody-else\'s-problem.', 'The driver asked for no karaoke. Ha.',
+  'They hugged the host, then the lamp.', 'Gone! With most of their own shoes.', 'Group chat: "that was SO fun".',
+  'Four heroes, one very patient cab.', 'Someone is still holding a plate.', 'They promise to host next time. Aw.',
+  'Seatbelts on. Party hats optional.', 'Waved for a full minute. Lovely.', 'They left a casserole dish. Again.',
+  'Night night, conga line.', 'Five stars for the passengers. Maybe.', 'Off they pop, full of crisps and love.',
+  'The quiet one says they had a ball.', 'Home safe, you wonderful nuisances.'
+];
+
+/* ================= drawing ================= */
+const px = i => COL(i) * 100, py = i => ROW(i) * 100;
+function place(svg, tile, scale = 1, extra = '') {
+  const w = 100 * scale, off = (100 - w) / 2;
+  return svg.replace('<svg ', `<svg x="${px(tile) + off}" y="${py(tile) + off}" width="${w}" height="${w}" ${extra} `);
+}
+/* plain and shy figures have air around them, so they are drawn a little over the tile */
+const fig = ty => ty === PLAIN ? 1.12 : ty === SHY ? 1.08 : 1;
+const guestArt = (ty, id, pose) => ART.guest(TYPE[ty], (id - 1) % 6, pose);
+const cellOf = t => [COL(t), ROW(t)];
+function groupMarks(cells, fresh = []) {
+  let under = '', lines = '', tags = '';   // thin outlines go behind heads and hats; crowd outlines go on top
+  for (const g of groupsOf(cells)) {
+    const kind = g.seats >= 9 ? 'crowd' : g.seats >= 5 ? 'over' : g.tiles.length > 1 || g.seats > 1 ? 'group' : '';
+    if (!kind) continue;
+    if (kind === 'crowd') under += MARKS.outline(g.tiles.map(cellOf), kind);
+    else if (kind === 'over') lines += MARKS.outline(g.tiles.map(cellOf), kind);
+    else if (g.tiles.length > 1) under += MARKS.outline(g.tiles.map(cellOf), kind);
+    // a crowd's count avoids newcomers and sleepers if it can; on a sleeper it goes to the top, clear of the face
+    const at = g.seats >= 5 ? g.tiles.find(t => cells[t] !== SLEEP && !fresh.includes(t)) ?? g.tiles.find(t => !fresh.includes(t)) ?? g.tiles[0] : g.tiles[0];
+    tags += MARKS.tag(cellOf(at), g.seats, kind, cells[at] === SLEEP);
+  }
+  return { under, lines, tags };
+}
+/* everyone arriving on one tile shares one mark: [icon ×2] or [icon][icon] */
+function arrivalBadge(tile, types, occupied) {
+  const count = new Map();
+  for (const ty of types) count.set(ty, (count.get(ty) || 0) + 1);
+  let w = 6, body = '';
+  for (const [ty, n] of count) {
+    body += `<g transform="translate(${w + 20} 23)">${ART.typeIcon(TYPE[ty])}</g>`;
+    w += 43;
+    if (n > 1) { body += `<text x="${w + 17}" y="33" text-anchor="middle" font-size="28" font-weight="900" fill="${INK}">×${n}</text>`; w += 35; }
+  }
+  w += 3;
+  const x = Math.max(-18, Math.min(618 - w, px(tile) + 102 - w)), y = py(tile) + (occupied ? 56 : -4);
+  return `<g class="arrival-badge" transform="translate(${x} ${y})"><rect width="${w}" height="46" rx="23" fill="#eef6f2" stroke="#2f5b57" stroke-width="3"/>${body}</g>`;
+}
+/* what is arriving, before any snack is previewed */
+function arrivalMarks(g) {
+  const tiles = new Map();
+  for (const a of g.next) tiles.set(a.at, (tiles.get(a.at) || []).concat(a.ty));
+  let feet = '', badges = '';
+  for (const [at, types] of tiles) {
+    const occupied = g.cells[at] !== FREE;
+    if (!occupied) feet += place(ART.footprints(TYPE[Math.max(...types)], true), at, .9);
+    if (occupied || types.length > 1 || types[0] !== PLAIN) badges += arrivalBadge(at, types, occupied);
+  }
+  return { feet, badges };
+}
+/* the room: striped wall, coral skirting, fairy lights, mint lino */
+const PAD = 22, VIEW = 600 + PAD * 2;
+const ROOM = (() => {
+  let h = `<rect x="${-PAD}" y="${-PAD}" width="${VIEW}" height="${VIEW}" rx="30" fill="${THEME.colors.wall}"/>`;
+  for (let x = -PAD + 8; x < 600 + PAD - 8; x += 24) h += `<path d="M${x} ${-PAD + 3}V${600 + PAD - 3}" stroke="${THEME.colors.wallStripe}" stroke-width="8"/>`;
+  h += `<rect x="${-PAD + 3}" y="${-PAD + 3}" width="${VIEW - 6}" height="${VIEW - 6}" rx="27" fill="none" stroke="${THEME.colors.wallTrim}" stroke-width="6"/>`;
+  for (let k = 0; k < 13; k++) {
+    const x = 6 + k * 49, c = ['#ff8fa8', '#8fe3d0', '#fff3a6'][k % 3];
+    for (const y of [-11, 611]) h += `<circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
+  }
+  h += `<rect x="-3" y="-3" width="606" height="606" rx="12" fill="${INK}"/><rect width="600" height="600" rx="10" fill="${THEME.floor.gap}"/>`;
+  for (const i of ALL) h += `<rect x="${px(i) + 2}" y="${py(i) + 2}" width="96" height="96" rx="${THEME.floor.radius}" fill="${(COL(i) + ROW(i)) % 2 ? THEME.floor.b : THEME.floor.a}"/>`;
+  // dropped confetti, kept in the corners so it never hides anybody
+  for (let k = 0; k < 40; k++) {
+    const i = (k * 17 + 5) % T, x = px(i) + (k % 2 ? 9 : 86) + (k * 7) % 6, y = py(i) + (k % 3 ? 10 : 84) + (k * 5) % 7;
+    h += `<rect x="${x}" y="${y}" width="9" height="4" rx="2" fill="${['#ffffff', '#ff8fa8', '#2bb7a9', '#8456c9'][k % 4]}" opacity=".55" transform="rotate(${(k * 47) % 180} ${x + 4} ${y + 2})"/>`;
+  }
+  h += `<radialGradient id="lamp" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#fff7d6" stop-opacity=".35"/><stop offset=".65" stop-color="#fff7d6" stop-opacity="0"/><stop offset="1" stop-color="#17263a" stop-opacity=".22"/></radialGradient><rect width="600" height="600" rx="10" fill="url(#lamp)"/>`;
+  return h;
+})();
+function floorArt(g) {
+  let h = ROOM;
+  for (const i of ALL) if (g.cells[i] === FURN) {
+    const kind = i === g.f4 && g.has4 ? 3 : (COL(i) + ROW(i)) % 3;
+    h += place(ART.furniture(kind), i, .96);
+  }
+  return h;
+}
+const bob = (svg, id) => `<g class="bob" style="animation-delay:-${(id % 7) * .27}s">${svg}</g>`;
+
+function draw() {
+  const g = state.run.g;
+  const sel = state.sel >= 0 && !g.over && g.cells[state.sel] === FREE ? state.sel : -1;
+  const res = sel >= 0 ? playTurn(g, sel) : null;
+  let h = floorArt(g);
+  if (!g.has4 && g.turn + 1 === CFG.f4Turn && !g.over) h += `<rect x="${px(g.f4) + 6}" y="${py(g.f4) + 6}" width="88" height="88" rx="24" fill="#5c7cfa33" stroke="#364fc7" stroke-width="6" stroke-dasharray="12 8"/>`;
+
+  if (!res) {
+    const coming = arrivalMarks(g);
+    const m = groupMarks(g.cells);
+    h += coming.feet + m.under;
+    for (const i of ALL) if (g.cells[i] >= PLAIN && g.cells[i] <= SLEEP) h += `<g data-id="${g.ids[i]}">${bob(place(guestArt(g.cells[i], g.ids[i], 'idle'), i, fig(g.cells[i])), g.ids[i])}</g>`;
+    h += m.lines + coming.badges + m.tags;
+    // say what the blue box is, the one turn it shows
+    if (!g.has4 && g.turn + 1 === CFG.f4Turn && !g.over) {
+      const y = py(g.f4) + (g.cells[g.f4] === FREE && !g.next.some(a => a.at === g.f4) ? 33 : 2);
+      h += `<g class="chair-label"><rect x="${px(g.f4) + 9}" y="${y}" width="82" height="34" rx="17" fill="#364fc7" stroke="#fff" stroke-width="3"/><text x="${px(g.f4) + 50}" y="${y + 25}" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">chair</text></g>`;
+    }
+    if (guiding()) h += `<rect class="ripple" x="304" y="304" width="92" height="92" rx="24" fill="none" stroke="#fff" stroke-width="8"/><g class="glow"><rect x="305" y="305" width="90" height="90" rx="22" fill="${THEME.colors.glow}" stroke="${THEME.colors.wallTrim}" stroke-width="10"/></g>` + place(ART.snack(0), AT(3, 3), .66);
+  } else {
+    const ev = res.ev, after = res.s;
+    const x0 = Math.max(0, COL(sel) - 2), y0 = Math.max(0, ROW(sel) - 2), x1 = Math.min(5, COL(sel) + 2), y1 = Math.min(5, ROW(sel) + 2);
+    h += `<rect x="${x0 * 100 + 3}" y="${y0 * 100 + 3}" width="${(x1 - x0 + 1) * 100 - 6}" height="${(y1 - y0 + 1) * 100 - 6}" rx="20" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="5" stroke-dasharray="14 12"/>`;
+    const snack = ART.snack(g.turn % 4);
+    h += `<circle cx="${px(sel) + 50}" cy="${py(sel) + 50}" r="41" fill="#fff" stroke="${THEME.colors.wallTrim}" stroke-width="8"/>` + place(snack, sel, .66);
+    const moved = new Set(ev.steps.map(s => s.id));
+    const gone = new Set(ev.list.flatMap(c => c.ids));
+    const m = groupMarks(after.cells, ev.arrivals.map(a => a.at));
+    // drawn outside the floor and under everything, so it hides nobody
+    if (ev.lost) h += `<rect x="-10" y="-10" width="620" height="620" rx="20" fill="none" stroke="${THEME.colors.danger}" stroke-width="14"/>`;
+    h += m.under;
+    for (const s of ev.steps) h += `<g opacity=".35">${place(guestArt(s.ty, s.id, 'idle'), s.from, fig(s.ty))}</g>`;
+    // where everybody is once the steps are done
+    for (const i of ALL) {
+      const ty = g.cells[i], id = g.ids[i];
+      if (ty >= PLAIN && ty <= SLEEP && !moved.has(id)) h += place(guestArt(ty, id, gone.has(id) ? 'happy' : 'idle'), i, fig(ty));
+    }
+    for (const s of ev.steps) {
+      const art = place(guestArt(s.ty, s.id, gone.has(s.id) ? 'happy' : 'walk'), s.to, fig(s.ty));
+      // walking art faces right; coats are never mirrored (their 2 would be too)
+      const flip = COL(s.to) < COL(s.from) && s.ty !== COAT;
+      h += `<g class="hop">${flip ? `<g transform="translate(${px(s.to) * 2 + 100} 0) scale(-1 1)">${art}</g>` : art}</g>`;
+    }
+    const taken = new Set(ALL.filter(i => g.cells[i] !== FREE && !moved.has(g.ids[i])));
+    ev.steps.forEach(s => taken.add(s.to));
+    // newcomers are small, inside a dashed ring: that is what marks them as new
+    for (const a of ev.arrivals) {
+      if (taken.has(a.at)) {   // lands where someone is just leaving: smaller, in the corner
+        h += `<svg class="newcomer" x="${px(a.at) + 56}" y="${py(a.at) + 54}" width="44" height="44" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fffc"/>${inner(guestArt(a.ty, a.id, 'walk'))}</svg>`;
+      } else {
+        h += place(ART.ring(), a.at, .96) + `<g class="newcomer">${place(guestArt(a.ty, a.id, gone.has(a.id) ? 'happy' : 'idle'), a.at, .66)}</g>`;
+        taken.add(a.at);
+      }
+    }
+    if (ev.furniture >= 0) h += place(ART.furniture(3), ev.furniture, .96);
+    h += m.lines;
+    for (const c of ev.list) h += MARKS.outline(c.tiles.map(cellOf), 'leave');
+    for (const s of ev.steps) h += MARKS.arrow(cellOf(s.from), cellOf(s.to), s.ty === SHY);
+    h += m.tags;
+    for (const c of ev.list) h += MARKS.tag(cellOf(c.tiles[0]), 4, 'leave');
+    // somebody stands on the snack afterwards: keep showing where it went
+    if (after.cells[sel] !== FREE || ev.steps.some(s => s.to === sel)) h += `<g><circle cx="${px(sel) + 80}" cy="${py(sel) + 20}" r="23" fill="#fff" stroke="${THEME.colors.wallTrim}" stroke-width="7"/>${snack.replace('<svg ', `<svg x="${px(sel) + 62}" y="${py(sel) + 2}" width="36" height="36" `)}</g>`;
+  }
+  if (state.cursorOn && !g.over) {
+    const at = `x="${px(state.cursor) + 3}" y="${py(state.cursor) + 3}" width="94" height="94" rx="18" fill="none"`;
+    h += `<rect ${at} stroke="${INK}" stroke-width="13"/><rect ${at} stroke="#fff" stroke-width="6"/>`;
+  }
+  $('board').innerHTML = h;
+  return res;
+}
+
+function describe(res) {
+  const ev = res.ev;
+  if (ev.lost) return ['This snack ends the party: no room left!', 'bad'];
+  if (guiding()) return [state.input === 'keys' ? 'Press Enter to put it down' : usesMouse() ? 'Click to put it down' : 'Tap again', 'big'];
+  const parts = [];
+  parts.push(ev.steps.length ? `${ev.steps.length} shuffle${ev.steps.length > 1 ? '' : 's'} over` : 'Nobody moves');
+  if (ev.cabs) parts.push(`${ev.gone} go home +${ev.gain}`);
+  else if (groupsOf(res.s.cells).some(x => x.seats >= 5)) parts.push('5+ stay');
+  parts.push(`${ev.arrivals.length} arrive${ev.arrivals.length === 1 ? 's' : ''}`);
+  const low = freeCount(res.s) <= LOW;
+  if (low) parts.push(`${freeCount(res.s)} free`);
+  return [parts.join(' · '), ev.cabs ? 'cabbing' : low ? 'bad' : '', ev.cabs ? 'cab' : ''];
+}
+const LOW = 15;
+const freeCount = g => g.cells.filter(c => c === FREE).length;
+/* a mouse if one has been used, or if nothing has been used yet and the pointer is fine */
+function usesMouse() {
+  if (state.input) return state.input === 'mouse';
+  try { return matchMedia('(pointer:fine)').matches; } catch (e) { return false; }
+}
+const glowLine = () => state.input !== 'keys' ? (usesMouse() ? 'Click' : 'Tap') + ' the glow' : state.cursorOn && state.cursor !== AT(3, 3) ? 'Arrow back to the glow' : 'Press Enter on the glow';
+
+function hud() {
+  const { g, date, n } = state.run, b = state.bests, d = b.daily[date];
+  $('turn').textContent = g.turn; $('score').textContent = g.score;
+  $('mode').textContent = n === 1 ? `Daily ${shortDate(date)}` : `${shortDate(date)} · try ${n}`;
+  $('best').innerHTML = n === 1 ? `Daily <b>${d ? d.score : 0}</b>` : `Best <b>${b.all.score}</b>`;
+  $('mute').innerHTML = ICONS.sound(!state.mute);
+  $('mute').setAttribute('aria-label', state.mute ? 'Sound is off' : 'Sound is on');
+  const sure = state.confirmUntil > now();
+  $('again').innerHTML = ICONS.again() + (sure ? 'Sure?' : 'Again');
+  $('again').classList.toggle('warn', sure);
+}
+
+function render() {
+  if (!state.run) return;
+  hud();
+  const res = draw();
+  if (res) say(...describe(res));
+  renderEnd();
+}
+
+/* what the caption says when nothing is previewed */
+function idleLine() {
+  const g = state.run.g;
+  if (g.over) return ['The party wins.', 'bad'];
+  if (guiding()) return [glowLine(), 'big'];
+  const n = freeCount(g);
+  if (n <= LOW) return [`Only ${n} free tile${n === 1 ? '' : 's'} left!`, 'bad'];
+  if (!g.has4 && g.turn + 1 === CFG.f4Turn) return ['Armchair lands on the blue box next', 'big'];
+  if (groupsOf(g.cells).some(x => x.seats >= 5)) return ['Too many! Nobody gets left behind.', ''];
+  const first = state.input === 'keys' ? 'Arrows look, Space or Enter puts' : state.input === 'mouse' ? 'Point at a spot to see what a snack does' : 'Tap a spot to see what a snack does';
+  return [g.turn < 3 ? (!state.input && usesMouse() ? 'Point at a spot to see what a snack does' : first) : 'Get exactly 4 side by side', ''];
+}
+
+/* ================= sound ================= */
+let ac = null;
+function audio() {
+  if (state.mute) return null;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; } catch (e) { return null; }
+}
+function tone(freq, at, len, type = 'sine', vol = .08) {
+  const a = audio(); if (!a) return;
+  try {
+    const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + at;
+    o.type = type; o.frequency.value = freq;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .015); v.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(v).connect(a.destination); o.start(t); o.stop(t + len + .02);
+  } catch (e) { /* no sound */ }
+}
+const sounds = {
+  snack() { tone(520, 0, .07, 'triangle'); tone(780, .03, .06, 'sine', .05); },
+  steps(n) { for (let k = 0; k < Math.min(n, 4); k++) tone(k % 2 ? 190 : 150, .03 + k * .055, .07, 'sine', .06); },
+  bell() { for (const [f, at] of [[659, .26], [523, .46]]) { tone(f, at, .5, 'sine', .07); tone(f * 2.76, at, .18, 'sine', .018); } },
+  horn(n) {   // beep-beep, once more and higher for a second cab
+    for (let k = 0; k < Math.min(n, 2); k++) for (const f of k ? [466, 587] : [370, 466]) {
+      tone(f, .12 + k * .3, .1, 'square', .035); tone(f, .26 + k * .3, .2, 'square', .035);
+    }
+    if (n > 1) [523, 659, 784, 1047].forEach((f, i) => tone(f, .7 + i * .07, .18, 'triangle', .07));
+  },
+  sad() { [392, 370, 349].forEach((f, i) => tone(f, .35 + i * .28, .26, 'triangle', .09)); tone(262, 1.19, .8, 'triangle', .1); }
+};
+
+/* ================= effects ================= */
+/* over the board, everything is gone by FX_MS, before input reopens; the party goes on in the street */
+const FX_MS = 360, INPUT_MS = 380;
+let fxTimers = [], jokeTimer = 0, reshowTimer = 0, endTimer = 0;
+function clearFx() {
+  fxTimers.forEach(clearTimeout); fxTimers = []; $('fx').textContent = ''; $('sfx').textContent = '';
+  const p = $('parked'); p.classList.remove('away');
+  try { p.getAnimations().forEach(a => a.cancel()); } catch (e) { /* nothing running */ }
+}
+/* the driver's speech bubble lives on the street, so a joke never hides the board */
+function bubble(text, ms) {
+  clearTimeout(jokeTimer);
+  const b = $('joke'); b.textContent = text;
+  if (ms) jokeTimer = setTimeout(() => bubble('Cab for four!'), ms);
+}
+function confetti(x, y, n, spread, duration, layer) {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283 + i, r = spread * (.55 + (i * 37 % 10) / 20);
+    const bit = fxEl('bit', '', { left: x + 'px', top: y + 'px', background: ['#ffffff', '#ff8fa8', '#2bb7a9', '#8456c9', '#ffc61a'][i % 5] }, layer);
+    anim(bit, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - spread * .4}px) rotate(${200 + i * 40}deg)`, opacity: 1, offset: .65 }, { transform: `translate(${Math.cos(a) * r * 1.1}px,${Math.sin(a) * r + spread * .3}px) rotate(${400 + i * 40}deg)`, opacity: 0 }], { duration, fill: 'both', easing: 'ease-out' });
+    later(duration, () => bit.remove());
+  }
+}
+const later = (ms, f) => fxTimers.push(setTimeout(f, ms));
+function fxEl(cls, html, css, layer = 'fx') {
+  const e = document.createElement('div'); e.className = cls; e.innerHTML = html; Object.assign(e.style, css); $(layer).appendChild(e); return e;
+}
+function anim(el, frames, opts) { try { if (el && el.animate) el.animate(frames, opts); } catch (e) { /* still drawn */ } }
+
+/* walk for 220ms, then newcomers drop in; the cab drives off on its own without blocking */
+function animate(ev, before) {
+  clearFx();
+  const calm = reduced(), board = $('board'), unit = board.getBoundingClientRect().width / VIEW, pad = PAD * unit;
+  if (!calm) {
+    for (const s of ev.steps) {
+      const el = board.querySelector(`g[data-id="${s.id}"]`);
+      const dx = px(s.from) - px(s.to), dy = py(s.from) - py(s.to);
+      if (el) anim(el, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 - 20}px)` }, { transform: 'translate(0,0)' }], { duration: 220, easing: 'ease-out' });
+    }
+    for (const a of ev.arrivals) {
+      const el = board.querySelector(`g[data-id="${a.id}"]`);
+      if (el) anim(el, [{ opacity: 0, transform: 'translate(0,-60px)' }, { opacity: 1, transform: 'translate(0,0)' }], { duration: 180, delay: 200, fill: 'backwards' });
+    }
+  }
+  if (!ev.cabs) return;
+  const big = ev.cabs > 1;
+  ev.list.forEach((c, k) => {
+    const cx = pad + c.tiles.reduce((s, t) => s + COL(t) + .5, 0) / c.tiles.length * 100 * unit;
+    const cy = pad + c.tiles.reduce((s, t) => s + ROW(t) + .5, 0) / c.tiles.length * 100 * unit;
+    const width = VIEW * unit, size = width * (big ? .36 : .3);
+    c.tiles.forEach((t, j) => {
+      const e = fxEl('guest', guestArt(c.types[j], c.ids[j], 'happy'), { left: pad + px(t) * unit + 'px', top: pad + py(t) * unit + 'px', width: 100 * unit + 'px', height: 100 * unit + 'px' });
+      if (!calm) anim(e, [{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(0,-14px) scale(1.18)', offset: .4 }, { transform: `translate(${cx - pad - (px(t) + 50) * unit}px,${cy - pad - (py(t) + 50) * unit}px) scale(.2)`, opacity: .6 }], { duration: 280, fill: 'forwards', easing: 'ease-in' });
+      later(calm ? FX_MS : 290, () => e.remove());
+    });
+    if (!calm) confetti(cx, cy, big ? 18 : 12, width * (big ? .24 : .17), FX_MS);
+    const car = fxEl('cabfx', ART.cab(), { top: cy - size / 2 + 'px', left: '0px', width: size + 'px' });
+    if (calm) car.style.transform = `translateX(${cx - size / 2}px)`;
+    else {
+      car.style.transform = `translateX(${-size}px)`;
+      anim(car, [{ transform: `translateX(${-size}px)` }, { transform: `translateX(${cx - size / 2}px)`, offset: .32 }, { transform: `translateX(${cx - size / 2}px) rotate(-4deg)`, offset: .7 }, { transform: `translateX(${width + size}px)` }], { duration: FX_MS, fill: 'both', easing: 'ease-in-out' });
+    }
+    later(FX_MS, () => car.remove());
+    if (!big) boardPop(`+${ev.gain}`, 'pop', Math.min(width - 50, Math.max(50, cx)), Math.max(34, cy - 34), calm);
+  });
+  // two cabs or more: one big line in the middle of the board, shrunk until it fits even at its largest
+  if (big) {
+    const width = VIEW * unit, pop = boardPop(`+${ev.gain} ×${ev.cabs} CABS!`, 'pop huge', width / 2, width * .45, calm);
+    pop.style.fontSize = 36 * Math.min(1, (width - 28) / (pop.offsetWidth * 1.2)) + 'px';
+  }
+  bubble(JOKES[(state.run.g.turn * 7 + ev.gain) % JOKES.length], 6000);
+  streetParty(ev, calm);
+  if (!calm && big) anim($('stage'), [0, -7, 7, -5, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: FX_MS });
+}
+
+function boardPop(text, cls, left, top, calm) {
+  const pop = fxEl(cls, text, { left: left + 'px', top: top + 'px' });
+  if (!calm) anim(pop, [{ opacity: 0, transform: 'translate(-50%,-30%) scale(.5)' }, { opacity: 1, transform: 'translate(-50%,-55%) scale(1.2)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,-70%) scale(1)' }], { duration: FX_MS, fill: 'both' });
+  later(FX_MS, () => pop.remove());
+  return pop;
+}
+
+/* the long part of the celebration, off the board: the parked cab drives away with the score and confetti */
+function streetParty(ev, calm) {
+  const street = $('street').getBoundingClientRect(), car = $('parked').getBoundingClientRect();
+  const talk = $('joke').getBoundingClientRect();
+  const x = street.width / 2, y = Math.max(22, Math.min(car.top, talk.top) - street.top - 24);   // above the joke, never on it
+  const pop = fxEl('pop', `+${ev.gain}${ev.cabs > 1 ? ` ×${ev.cabs} CABS!` : ''}`, { left: x + 'px', top: y + 'px' }, 'sfx');
+  later(1400, () => pop.remove());
+  if (calm) return;
+  anim(pop, [{ opacity: 0, transform: 'translate(-50%,0) scale(.5)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.25)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,-55%) scale(1)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-90%) scale(1)' }], { duration: 1400, fill: 'both' });
+  confetti(x, y, ev.cabs > 1 ? 28 : 16, Math.min(street.width * .35, 150), 1100, 'sfx');
+  // it turns round and leaves to the left, away from the joke, then rolls back in
+  anim($('parked'), [{ transform: 'translateX(0) scaleX(1)' }, { transform: 'translateX(0) scaleX(1) rotate(-4deg)', offset: .1 }, { transform: 'translateX(0) scaleX(-1)', offset: .11 }, { transform: 'translateX(-160%) scaleX(-1)', offset: .5 }, { transform: 'translateX(-160%) scaleX(1)', offset: .51 }, { transform: 'translateX(0) scaleX(1)' }], { duration: 1500, delay: 150, easing: 'ease-in-out' });
+  later(300, () => $('parked').classList.add('away'));
+  later(900, () => $('parked').classList.remove('away'));
+}
+
+/* ================= playing ================= */
+const busy = () => now() < state.busyUntil;
+function canPut(tile) {
+  const g = state.run.g;
+  return !g.over && g.cells[tile] === FREE && (!guiding() || tile === AT(3, 3));
+}
+function put(tile, instant) {
+  if (!state.run || !canPut(tile)) return false;
+  const before = state.run.g, first = guiding();
+  const res = playTurn(before, tile);
+  if (!res) return false;
+  const { s, ev } = res;
+  state.run.g = s; state.sel = -1; state.confirmUntil = 0;
+  state.seen = true;
+  recordBests(); persist();
+  state.endAt = s.over && !instant ? now() + 1000 : 0;   // look at the final room before the card
+  render();
+  if (!instant) state.busyUntil = now() + INPUT_MS;
+  animate(ev, before);
+  if (!instant) { sounds.snack(); sounds.steps(ev.steps.length); if (ev.cabs) sounds.horn(ev.cabs); if (ev.arrivals.length) sounds.bell(); if (s.over) sounds.sad(); }
+
+  const fresh = [COAT, SHY, SLEEP].find(ty => s.next.some(a => a.ty === ty) && s.turn + 1 === { [COAT]: CFG.coatAt, [SHY]: CFG.shyAt, [SLEEP]: CFG.sleepAt }[ty]);
+  const crowdBefore = groupsOf(before.cells).some(x => x.seats >= 5), crowd = groupsOf(s.cells).some(x => x.seats >= 5);
+  if (s.over) setNews(''); else if (fresh) setNews(UNLOCK[fresh]);
+  if (s.over) say(s.over === 'door' ? 'No room for the newcomer. The party wins.' : 'Not one free tile. The party wins.', 'bad');
+  else if (ev.furniture >= 0) say('Someone drags in an armchair!', 'big');
+  else if (fresh) say(UNLOCK[fresh], 'big');
+  else if (first && ev.cabs) say('Four fill a cab!', 'big', 'cab');
+  else if (ev.cabs) say(ev.cabs > 1 ? `${ev.cabs} cabs! ${ev.gone} gone home! +${ev.gain}` : `${ev.gone} gone home! +${ev.gain}`, 'big', 'cab');
+  else if (crowd && !crowdBefore) say(state.seenCrowd ? 'Too many! Nobody gets left behind.' : 'Too many! Tempt the edge guests away.', 'bad');
+  else say(...idleLine());
+  if (crowd && !crowdBefore) state.seenCrowd = true;
+  clearTimeout(reshowTimer);
+  const news = !!(s.over || ev.furniture >= 0 || fresh || ev.cabs || (crowd && !crowdBefore));
+  if (!instant) reshowTimer = setTimeout(() => reshow(news), INPUT_MS + 20);
+  return true;
+}
+
+/* a mouse that moved while input was blocked gets its preview; one resting since its click does not */
+function reshow(keepCaption) {
+  const t = state.mouseTile;
+  if (state.anchor || t < 0 ||state.cursorOn || state.help || busy() || state.sel >= 0 || state.run.g.over || !canPut(t)) return;
+  const c = $('caption'), html = c.innerHTML, cls = c.className, text = state.caption;
+  state.hoverTile = t;
+  select(t, true);
+  if (keepCaption) { c.innerHTML = html; c.className = cls; state.caption = text; }
+}
+
+function select(tile, hover) {
+  const g = state.run.g;
+  state.hover = !!hover;
+  if (g.over) return;
+  if (!canPut(tile)) {
+    const had = state.sel >= 0;
+    state.sel = -1;
+    if (had || state.cursorOn) render();
+    if (guiding()) say(glowLine(), 'big');
+    else if (g.cells[tile] !== FREE) say(g.cells[tile] === FURN ? 'No snacks on the furniture.' : 'Someone is standing there.', '');
+    else if (had) say(...idleLine());
+    return;
+  }
+  state.sel = tile;
+  render();
+}
+function hide() { if (state.sel >= 0) { state.sel = -1; render(); say(...idleLine()); } }
+
+function again() {
+  if (!state.run) return;
+  if (!state.run.g.over && !(state.confirmUntil > now())) {
+    state.confirmUntil = now() + 3000;
+    hud();
+    say('Press again to start a new try.', 'bad');
+    // when "Sure?" runs out, the caption goes back to describing whatever is previewed
+    setTimeout(() => { if (state.confirmUntil && state.confirmUntil <= now()) { state.confirmUntil = 0; if (state.sel >= 0) render(); else { hud(); say(...idleLine()); } } }, 3050);
+    return;
+  }
+  setHelp(false);
+  startRun();
+}
+
+/* ================= end card, sharing, export, import ================= */
+function shareText(date = today()) {
+  const d = state.bests.daily[date] || (state.run && state.bests.daily[state.run.date]);
+  if (!d) return '';
+  const day = state.bests.daily[date] ? date : state.run.date;
+  let rows = '';
+  if (d.room) for (let r = 0; r < N; r++) rows += '\n' + d.room.slice(r * N, r * N + N).replace(/F/g, '🟦').replace(/G/g, '🙂').replace(/X/g, '🪑');
+  return `Four to a Cab ${shortDate(day)}: party won't end. 🚕 ${d.score} pts · ${d.turns} turns${rows}${SHARE_URL ? '\n' + SHARE_URL : ''}`;
+}
+function exportCode() {
+  const b = state.bests, d = {};
+  for (const [k, v] of Object.entries(b.daily)) d[k] = { s: v.score, t: v.turns, r: v.room };
+  return 'CAB1.' + btoa(JSON.stringify({ a: { s: b.all.score, t: b.all.turns }, d }));
+}
+function importCode(code) {
+  let data;
+  try {
+    const m = /^\s*CAB1\.([A-Za-z0-9+/=]+)\s*$/.exec(String(code).replace(/\s+/g, ''));
+    if (!m) return false;
+    data = JSON.parse(atob(m[1]));
+    const whole = v => Number.isInteger(v) && v >= 0;
+    if (!data || !data.a || !whole(data.a.s) || !whole(data.a.t) || !data.d || typeof data.d !== 'object') return false;
+    for (const [k, v] of Object.entries(data.d)) if (!DATE_RE.test(k) || !v || !whole(v.s) || !whole(v.t) || !(v.r === '' || ROOM_RE.test(v.r))) return false;
+  } catch (e) { return false; }
+  const b = state.bests;
+  b.all.score = Math.max(b.all.score, data.a.s); b.all.turns = Math.max(b.all.turns, data.a.t);
+  for (const [k, v] of Object.entries(data.d)) {
+    const o = b.daily[k] || { score: 0, turns: 0, room: '' };
+    b.daily[k] = { score: Math.max(o.score, v.s), turns: Math.max(o.turns, v.t), room: v.s >= o.score && v.r ? v.r : o.room };
+  }
+  persist();
+  return true;
+}
+function copy(text) {
+  const fail = () => { if (state.panel !== 'export') state.panel = 'copy'; renderEnd(); const t = $('text'); if (t) { t.focus(); t.select(); } };
+  const ok = () => { const b = $(state.panel === 'export' ? 'export' : 'copy'); if (b) b.textContent = 'Copied ✓'; };
+  try {
+    if (!navigator.clipboard) return fail();
+    navigator.clipboard.writeText(text).then(ok, fail);
+  } catch (e) { fail(); }
+}
+
+let endKey = '';
+function renderEnd() {
+  const el = $('end'), { g, date, n } = state.run;
+  clearTimeout(endTimer);
+  const wait = g.over ? state.endAt - now() : 0;
+  if (wait > 0) endTimer = setTimeout(renderEnd, wait + 10);
+  if (!g.over || wait > 0) { el.classList.remove('on'); el.textContent = ''; endKey = ''; return; }
+  const key = [state.panel, date, n, g.turn].join();
+  el.classList.add('on');
+  if (key === endKey) return;
+  endKey = key;
+  const b = state.bests, daily = !!(b.daily[today()] || b.daily[date]);
+  let mini = `<rect x="-8" y="-8" width="616" height="616" rx="30" fill="${THEME.colors.wallTrim}"/>`;
+  for (let i = 0; i < T; i++) {
+    mini += `<rect x="${px(i) + 2}" y="${py(i) + 2}" width="96" height="96" rx="10" fill="${(COL(i) + ROW(i)) % 2 ? THEME.floor.b : THEME.floor.a}"/>`;
+    if (g.cells[i] === FURN) mini += place(ART.furniture(i === g.f4 && g.has4 ? 3 : (COL(i) + ROW(i)) % 3), i);
+    else if (g.cells[i] !== FREE) mini += place(guestArt(g.cells[i], g.ids[i], 'idle'), i);
+  }
+  const panel = state.panel === 'export' ? `<textarea id="text" readonly></textarea><small>Your bests code. Copy and keep it.</small>`
+    : state.panel === 'import' ? `<textarea id="text" placeholder="Paste a CAB1. code"></textarea><div class="btns"><button id="load">Load code</button></div>`
+      : state.panel === 'copy' ? `<textarea id="text" readonly style="height:120px"></textarea><small>Press and hold to copy.</small>`
+        : `<svg class="mini" viewBox="-8 -8 616 616" aria-label="The room at the end">${mini}</svg><div class="bests">Daily (first try): ${b.daily[date] ? b.daily[date].score + ' pts' : 'not played'}<br>All-time ${b.all.score} pts, ${b.all.turns} turns<br>The first try each day is the Daily.</div>`;
+  el.innerHTML = `<div class="card"><h2>${g.over === 'door' ? 'No room at the door!' : 'Not an inch left!'}</h2>
+    <div class="totals"><span class="big-n">${g.score}</span> pts · <span class="big-n">${g.turn}</span> turns</div>
+    <div id="msg">${n === 1 ? 'Daily room' : 'Try ' + n} · ${shortDate(date)}</div>${panel}
+    <div class="btns"><button class="go" id="endagain">Again</button></div>
+    <div class="btns">${daily ? '<button id="copy">Copy Daily</button>' : ''}<button id="export">Export</button><button id="import">Import</button></div></div>`;
+  const t = $('text');
+  if (t && state.panel === 'export') { state.exportCode = t.value = exportCode(); t.select(); }
+  if (t && state.panel === 'copy') { t.value = state.share; t.focus(); t.select(); }
+  $('endagain').onclick = () => again();
+  if ($('copy')) $('copy').onclick = () => { state.share = shareText(); copy(state.share); };
+  $('export').onclick = () => { state.panel = 'export'; renderEnd(); copy(exportCode()); };
+  $('import').onclick = () => { state.panel = 'import'; renderEnd(); $('text').focus(); };
+  if ($('load')) $('load').onclick = () => {
+    const ok = importCode($('text').value);
+    if (ok) { state.panel = ''; renderEnd(); hud(); say('Bests imported.', 'big'); } else say('That code does not work.', 'bad');
+  };
+}
+
+/* ================= how to play ================= */
+function helpCard() {
+  const mini = body => `<svg viewBox="-6 -10 240 116"><rect x="-6" y="-10" width="240" height="116" rx="22" fill="${THEME.floor.a}"/>${body}</svg>`;
+  const at = (svg, x, s = 100) => svg.replace('<svg ', `<svg x="${x}" y="${(100 - s) / 2}" width="${s}" height="${s}" `);
+  const arr = `<path d="M100 50h24" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M118 34l22 16-22 16z" fill="${INK}"/>`;
+  const rows = [
+    [at(ART.snack(0), 2, 88) + arr + at(ART.guest('plain', 0, 'walk'), 134), 'Put down a snack. Nearby guests step closer.'],
+    [at(ART.guest('plain', 1, 'happy'), 2, 52) + at(ART.guest('plain', 2, 'happy'), 42, 52) + at(ART.guest('plain', 4, 'happy'), 82, 52) + at(ART.guest('plain', 5, 'happy'), 122, 52) +
+      `<rect x="2" y="20" width="176" height="62" rx="14" fill="none" stroke="${THEME.colors.cab}" stroke-width="8"/>` + at(ART.cab(), 160, 70), 'Exactly 4 seats side by side take a cab. 5+ stay!'],
+    [at(ART.footprints('plain'), 2, 92) + arr + at(ART.guest('plain', 3), 134), 'Footprints show who arrives next. No room = over.'],
+    [at(ART.guest('coat', 0), 0, 84) + at(ART.guest('shy', 1), 74, 84) + at(ART.guest('sleeper', 2), 148, 84), 'Later: coats take 2, shy ones back away, sleepers stay put.']
+  ];
+  let keyboard = state.input === 'keys';
+  try { keyboard = keyboard || matchMedia('(pointer:fine)').matches; } catch (e) { /* touch wording only */ }
+  return `<div class="card help"><h2>How to play</h2>${rows.map(r => `<div class="how">${mini(r[0])}<span>${r[1]}</span></div>`).join('')}
+    <small>The first try each day is the Daily.${keyboard ? '<br>Keys: arrows look · Space or Enter puts · R restarts' : ''}</small>
+    <div class="btns"><button class="go" id="closehelp">Play</button></div></div>`;
+}
+function setHelp(on) {
+  state.help = on;
+  const el = $('help');
+  el.classList.toggle('on', on);
+  el.innerHTML = on ? helpCard() : '';
+  if (on) $('closehelp').onclick = () => setHelp(false);
+}
+
+/* ================= input ================= */
+function tileAt(e) {
+  const r = $('board').getBoundingClientRect();
+  const c = Math.floor(((e.clientX - r.left) / r.width * VIEW - PAD) / 100), row = Math.floor(((e.clientY - r.top) / r.height * VIEW - PAD) / 100);
+  return c >= 0 && c < N && row >= 0 && row < N ? AT(c, row) : -1;
+}
+const board = $('board');
+board.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const t = tileAt(e);
+  state.input = 'mouse'; state.mouseTile = t;   // remembered even while input is blocked
+  // after a placement, nothing is previewed until the mouse really moves
+  if (state.anchor) {
+    if (Math.hypot(e.clientX - state.anchor[0], e.clientY - state.anchor[1]) < 4) return;
+    state.anchor = null;
+  }
+  if (busy() || state.help || state.run.g.over) return;
+  if (t >= 0 && (t !== state.hoverTile || (canPut(t) && state.sel !== t))) { state.hoverTile = t; state.cursorOn = false; select(t, true); }
+});
+board.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { state.hoverTile = state.mouseTile = -1; hide(); } });
+board.addEventListener('pointerup', e => {
+  state.input = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+  state.mouseTile = e.pointerType === 'mouse' ? tileAt(e) : -1;
+  if (busy() || state.help || e.button > 0) return;
+  const t = tileAt(e);
+  if (t < 0 || state.run.g.over) return;
+  audio();
+  state.cursorOn = false;
+  // a click only puts down a snack whose preview is already on screen; otherwise it shows the preview
+  if (e.pointerType === 'mouse') { if (state.sel === t && canPut(t)) { state.anchor = [e.clientX, e.clientY]; put(t); } else select(t, true); state.hoverTile = t; }
+  else if (state.sel === t && canPut(t)) put(t);
+  else select(t, false);
+});
+board.addEventListener('contextmenu', e => e.preventDefault());
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'TEXTAREA') return;
+  const k = e.key;
+  if (tag === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
+  if (state.help) { if (k === 'Escape' || k === ' ' || k === 'Enter') { e.preventDefault(); if (!e.repeat) setHelp(false); } return; }
+  if (k.startsWith('Arrow') || k === ' ' || k === 'Enter') state.input = 'keys';
+  if (k === 'r' || k === 'R') { e.preventDefault(); if (!e.repeat) again(); return; }
+  if (state.run.g.over) return;
+  const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (move) {
+    e.preventDefault();
+    if (tag === 'BUTTON') e.target.blur();   // back to the board, so Enter puts the snack down
+    if (busy()) return;
+    if (state.cursorOn) state.cursor = AT(Math.min(5, Math.max(0, COL(state.cursor) + move[0])), Math.min(5, Math.max(0, ROW(state.cursor) + move[1])));
+    state.cursorOn = true;
+    select(state.cursor, false); render();
+    if (state.sel < 0 && !guiding()) say(state.run.g.cells[state.cursor] === FURN ? 'No snacks on the furniture.' : 'Someone is standing there.', '');
+  } else if (k === ' ' || k === 'Enter') {
+    e.preventDefault();
+    if (busy() || e.repeat) return;
+    audio();
+    if (state.cursorOn && state.sel >= 0) put(state.sel);
+    else { state.cursorOn = true; select(state.sel >= 0 ? state.sel : state.cursor, false); render(); }
+  } else if (k === 'Escape') { state.cursorOn = false; state.sel = -1; render(); say(...idleLine()); }
+});
+
+// a pointer click lets go of the button; a keyboard click (detail 0) keeps focus, so Enter works again
+const press = (id, f) => $(id).addEventListener('click', e => { f(); if (e.detail) $(id).blur(); });
+press('again', again);
+press('howbtn', () => setHelp(!state.help));
+press('mute', () => { state.mute = !state.mute; persist(); hud(); if (!state.mute) sounds.snack(); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+
+/* ================= the street outside ================= */
+/* night sky, rooftops with a few lights still on, lamp post, kerb and road; bottom-anchored */
+function streetArt(w, height) {
+  const top0 = 230 - height, high = height > 300;
+  let h = '<rect x="-400" y="-900" width="1200" height="1200" fill="#17263a"/>';
+  for (let i = 0; i < 70; i++) h += `<circle cx="${(i * 89) % w}" cy="${170 - (i * 131) % Math.max(200, height)}" r="${i % 5 ? 1 : 1.8}" fill="#eef6f2" opacity="${.25 + (i % 4) * .15}"/>`;
+  const mx = w - (high ? 56 : 65), my = high ? top0 + 70 : 52;
+  h += `<circle cx="${mx}" cy="${my}" r="20" fill="#eef6f2"/><circle cx="${mx + 9}" cy="${my - 6}" r="18" fill="#17263a"/>`;
+  [[-10, 70], [44, 104], [96, 60], [150, 88], [214, 66], [262, 112], [324, 78], [372, 98]].forEach(([x, low], k) => {
+    const tall = high ? low * 3 : low, top = 178 - tall;
+    h += `<path d="M${x} 180V${top}l27 -${k % 2 ? 0 : 20}l27 ${k % 2 ? 0 : 20}V180Z" fill="${k % 2 ? '#24394f' : '#2b4560'}"/>`;
+    for (let j = 0; j < (high ? 28 : 6); j++) if ((j + k) % 3 && ((j / 2) | 0) * 22 + 30 < tall) h += `<rect x="${x + 11 + (j % 2) * 20}" y="${top + 12 + ((j / 2) | 0) * 22}" width="11" height="13" rx="2" fill="${(j + k) % 4 ? '#f7b58c' : '#8fe3d0'}" opacity=".75"/>`;
+  });
+  h += '<path d="M28 176V66q0-12 18-12" fill="none" stroke="#2b1c2e" stroke-width="7" stroke-linecap="round"/><path d="M46 56L22 176H86Z" fill="#fff3a6" opacity=".12"/><circle cx="47" cy="57" r="8" fill="#fff3a6"/>';
+  h += '<rect x="-400" y="174" width="1200" height="14" fill="#7d93a8"/><rect x="-400" y="186" width="1200" height="5" fill="#e8825a"/><rect x="-400" y="191" width="1200" height="60" fill="#36475c"/><path d="M-400 214H800" stroke="#eef6f2" stroke-width="4" stroke-dasharray="22 20" opacity=".5"/>';
+  return h;
+}
+/* what the marks on the board mean (shown beside the board on wide screens) */
+function keyCard() {
+  const mark = body => `<svg viewBox="-8 -12 216 112">${body}</svg>`;
+  const two = [[0, 0], [1, 0]];
+  const who = (ty, v, pose, x) => ART.guest(ty, v, pose).replace('<svg ', `<svg x="${x}" y="0" width="100" height="100" `);
+  return [
+    [who('plain', 0, 'idle', 0).replace('<svg ', '<svg opacity=".4" ') + who('plain', 0, 'walk', 100) + MARKS.arrow([0, 0], [1, 0]), 'will step there'],
+    [who('shy', 2, 'idle', 0).replace('<svg ', '<svg opacity=".4" ') + who('shy', 2, 'walk', 100) + MARKS.arrow([0, 0], [1, 0], true), 'shy: backs away'],
+    [who('plain', 1, 'happy', 0) + who('plain', 2, 'happy', 100) + MARKS.outline(two, 'leave') + MARKS.tag([0, 0], 4, 'leave'), 'full cab, going'],
+    [who('plain', 4, 'idle', 0) + who('plain', 5, 'idle', 100) + MARKS.outline(two, 'over') + MARKS.tag([0, 0], 5, 'over'), 'too many, stays'],
+    [ART.footprints('plain').replace('<svg ', '<svg x="50" y="0" width="100" height="100" '), 'arriving next']
+  ].map(r => `<div class="how">${mark(r[0])}<span>${r[1]}</span></div>`).join('');
+}
+/* the picture is composed to the shape of its box: a wide strip on a phone, a tall view beside the board */
+function paintStreet() {
+  const r = $('street').getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const tall = r.height > r.width, w = tall ? 230 : 400, height = tall ? Math.round(w * r.height / r.width) : 230;
+  $('scene').setAttribute('viewBox', `0 ${230 - height} ${w} ${height}`);
+  $('scene').innerHTML = streetArt(w, height);
+}
+addEventListener('resize', paintStreet);
+function dress() {
+  $('parked').innerHTML = ART.cab();
+  $('legend').innerHTML = `4 side by side = ${ICONS.cab()} · 5+ stay`;
+  $('nexthint').innerHTML = `${ICONS.feet()} = arriving next`;
+  $('key').innerHTML = keyCard();
+  bubble('Cab for four!');
+}
+
+/* ================= start ================= */
+function boot(saved) {
+  if (saved) {
+    state.bests = cleanBests(saved.bests);
+    state.tries = cleanTries(saved.tries);
+    state.mute = !!saved.mute; state.seen = !!saved.seen;
+    state.run = validRun(saved.run) ? saved.run : null;
+    if (state.run) state.tries[state.run.date] = Math.max(state.tries[state.run.date] || 0, state.run.n);
+  }
+  const r = state.run;
+  // an untouched room from an earlier day is stale; a run in progress keeps its date
+  if (!r || (r.date !== today() && r.g.turn === 0)) return startRun();
+  state.sel = -1;
+  render();
+  if (r.date !== today() && !r.g.over) say("An older party. Again gets today's room.", 'big');
+  else say(...idleLine());
+}
+
+/* test and tool hooks */
+window.__cab = {
+  CFG, ART, newGame, playTurn, groupsOf, evalState, runBot, runBots, shareText, exportCode, importCode,
+  state: () => state,
+  /* set up a board: { guests:[[c,r,type]], furniture:[[c,r]], next:[[c,r,type]], turn, score, f4:[c,r], has4 } */
+  set(o = {}) {
+    const g = state.run.g, ty = t => Math.max(1, TYPE.indexOf(t || 'plain'));
+    if (o.guests || o.furniture) {
+      g.cells = new Array(T).fill(FREE); g.ids = new Array(T).fill(0); g.nextId = 1;
+      for (const [c, r] of o.furniture || []) g.cells[AT(c, r)] = FURN;
+      for (const [c, r, t] of o.guests || []) { g.cells[AT(c, r)] = ty(t); g.ids[AT(c, r)] = g.nextId++; }
+    }
+    if (o.next) g.next = o.next.map(([c, r, t]) => ({ at: AT(c, r), ty: ty(t) }));
+    if (o.turn !== undefined) g.turn = o.turn;
+    if (o.score !== undefined) g.score = o.score;
+    if (o.f4) g.f4 = AT(...o.f4);
+    if (o.has4 !== undefined) g.has4 = o.has4;
+    g.over = null; state.seen = true; state.sel = -1; state.busyUntil = 0; state.endAt = 0; endKey = '';
+    clearTimeout(reshowTimer); setNews(''); state.anchor = null;
+    clearFx(); render(); say(...idleLine());
+    return state;
+  },
+  put: (c, r) => put(AT(c, r), true),
+  preview: (c, r) => playTurn(state.run.g, AT(c, r))
+};
+
+/* hot-reload data is only used when it holds a real run; anything else leaves the save alone */
+function restore(d) {
+  const s = d && (d.cab || (d.data && d.data.cab));
+  if (isObj(s) && validRun(s.run)) boot({ ...s, bests: isObj(s.bests) ? s.bests : state.bests, tries: isObj(s.tries) ? s.tries : state.tries });
+}
+window.__cab.restore = restore;
+
+dress();
+boot(store.load());
+paintStreet();
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot) {
+    if (hot.snapshot) hot.snapshot(() => ({ cab: { run: state.run, bests: state.bests, tries: state.tries, mute: state.mute, seen: state.seen } }));
+    restore(hot.data);
+    if (typeof hot.ready === 'function') { const r = hot.ready(restore); if (r && r.then) r.then(restore, () => {}); }
+  }
+} catch (e) { /* no hot reload here */ }
+</script>
+</body>
+</html>
